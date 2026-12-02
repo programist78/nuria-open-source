@@ -2,7 +2,7 @@ import BarcodeDataModel from '../models/BarcodeDataModel';
 import { getBarcodeInfo } from '../utils/barCode/getBarcodeInfo';
 
 class BarcodeDataService {
-    private model: typeof BarcodeDataModel = BarcodeDataModel;
+    private readonly model: typeof BarcodeDataModel = BarcodeDataModel;
 
     async getBarcodeDataByCode(
         code: string,

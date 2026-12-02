@@ -50,7 +50,7 @@ export default function CoachScreen() {
     useCoachOptions();
   const images = useCoachImages();
 
-  const mealPlanFlow = useMealPlanFlow(null);
+  const mealPlanFlow = useMealPlanFlow();
   const { currentFeature, setCurrentFeature, message, setMessage, ...chat } =
     useCoachChat(
       {
@@ -158,7 +158,7 @@ export default function CoachScreen() {
                 scrollEnabled={true}
               >
                 <View style={styles.optionsContainer}>
-                  {options.map((option, index) => {
+                  {options.map((option) => {
                     const isExpanded = expandedId === option.id;
 
                     return (

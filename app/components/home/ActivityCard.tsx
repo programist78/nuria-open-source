@@ -7,7 +7,7 @@ import Icon from "../Icon";
 import { t } from "@/const/translations";
 import { shadowBoxStyle } from "@/utils/shadowStyle";
 
-interface Activity {
+interface ActivityCardData {
   id: number | string;
   title: string;
   time: string;
@@ -17,7 +17,7 @@ interface Activity {
 }
 
 interface ActivityCardProps {
-  activity: Activity;
+  activity: ActivityCardData;
   onPress?: () => void;
 }
 

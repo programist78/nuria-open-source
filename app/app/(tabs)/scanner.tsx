@@ -44,7 +44,7 @@ enum ScanMode {
   SCAN = "scan",
   BARCODE = "barcode",
 }
-export type SystemMode = "describe" | "photo";
+type SystemMode = "describe" | "photo";
 
 const { todayIndex } = getTodayIndex();
 

@@ -7,7 +7,7 @@ import chatGPTService from './ai/ChatGPTService';
 import barcodeDataService from './BarcodeDataService';
 
 class BarcodedFoodService {
-    private model: typeof BarcodedFoodModel = BarcodedFoodModel;
+    private readonly model: typeof BarcodedFoodModel = BarcodedFoodModel;
 
     async getCountWithSkip(skip: number): Promise<number> {
         try {

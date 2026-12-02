@@ -1,7 +1,4 @@
-import { Dimensions, StyleSheet, ActivityIndicator } from "react-native";
-import { ScrollView } from "react-native";
-import { View } from "react-native";
-import { Pressable } from "react-native";
+import { Dimensions, StyleSheet, ActivityIndicator , ScrollView , View , Pressable } from "react-native";
 import Animated from "react-native-reanimated";
 import { useState, useEffect, useCallback } from "react";
 import {

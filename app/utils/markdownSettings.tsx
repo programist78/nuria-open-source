@@ -1,148 +1,10 @@
-import { ReactNode } from "react";
-import { StyleSheet } from "react-native";
-import { View } from "react-native";
-import { Text } from "react-native";
+import type { ReactNode } from "react";
+import { StyleSheet, Text, View, type StyleProp, type TextStyle } from "react-native";
 import { OptionEnum } from "@/types/coach";
 
-type MarkdownNode = {
-  type:
-    | "text"
-    | "bold"
-    | "italic"
-    | "header1"
-    | "header2"
-    | "header3"
-    | "table"
-    | "bulletList"
-    | "numberedList"
-    | "lineBreak";
-  content?: string;
-  children?: MarkdownNode[];
-  tableData?: string[][];
-  listItems?: string[];
-};
+import type { MarkdownNode } from "./parseCoachMarkdown";
 
-export const parseMarkdown = (text: string): MarkdownNode[] => {
-  if (!text) return [];
-
-  const nodes: MarkdownNode[] = [];
-  const lines = text.split("\n");
-  let i = 0;
-
-  while (i < lines.length) {
-    const line = lines[i].trim();
-
-    if (line.startsWith("# ") && !line.startsWith("## ")) {
-      nodes.push({
-        type: "header1",
-        content: line.substring(2).trim(),
-      });
-      i++;
-      continue;
-    }
-
-    if (line.startsWith("## ") && !line.startsWith("### ")) {
-      nodes.push({
-        type: "header2",
-        content: line.substring(3).trim(),
-      });
-      i++;
-      continue;
-    }
-
-    if (line.startsWith("### ")) {
-      nodes.push({
-        type: "header3",
-        content: line.substring(4).trim(),
-      });
-      i++;
-      continue;
-    }
-
-    if (
-      line.includes("|") &&
-      line.split("|").filter((c) => c.trim()).length > 1
-    ) {
-      const tableRows: string[][] = [];
-      let j = i;
-
-      while (j < lines.length && lines[j].includes("|")) {
-        const row = lines[j]
-          .split("|")
-          .map((cell) => cell.trim())
-          .filter((cell) => cell.length > 0);
-        if (row.length > 0 && !row.every((cell) => cell.match(/^[-:]+$/))) {
-          tableRows.push(row);
-        }
-        j++;
-      }
-
-      if (tableRows.length > 0) {
-        nodes.push({
-          type: "table",
-          tableData: tableRows,
-        });
-        i = j;
-        continue;
-      }
-    }
-
-    if (line.match(/^\d+\.\s/)) {
-      const listItems: string[] = [];
-      let j = i;
-
-      while (j < lines.length && lines[j].trim().match(/^\d+\.\s/)) {
-        listItems.push(lines[j].trim().replace(/^\d+\.\s/, ""));
-        j++;
-      }
-
-      if (listItems.length > 0) {
-        nodes.push({
-          type: "numberedList",
-          listItems,
-        });
-        i = j;
-        continue;
-      }
-    }
-
-    if (line.startsWith("- ")) {
-      const listItems: string[] = [];
-      let j = i;
-
-      while (j < lines.length && lines[j].trim().startsWith("- ")) {
-        listItems.push(lines[j].trim().substring(2));
-        j++;
-      }
-
-      if (listItems.length > 0) {
-        nodes.push({
-          type: "bulletList",
-          listItems,
-        });
-        i = j;
-        continue;
-      }
-    }
-
-    if (line.length > 0) {
-      nodes.push({
-        type: "text",
-        content: line,
-      });
-    } else {
-      nodes.push({
-        type: "lineBreak",
-      });
-    }
-
-    i++;
-  }
-
-  return nodes;
-};
-
-const parseInlineFormatting = (
+const renderInlineFormatting = (
   text: string,
   keyPrefix: string = "",
   keyCounterRef: { current: number } = { current: 0 }
@@ -163,14 +25,14 @@ const parseInlineFormatting = (
         if (boldStart > currentIndex) {
           const beforeText = text.substring(currentIndex, boldStart);
           parts.push(
-            ...parseInlineFormatting(beforeText, keyPrefix, keyCounterRef)
+            ...renderInlineFormatting(beforeText, keyPrefix, keyCounterRef)
           );
         }
         const boldText = text.substring(boldStart + 2, boldEnd);
         const boldKey = `${keyPrefix}bold-${keyCounterRef.current++}`;
         parts.push(
           <Text key={boldKey} style={styles.bold}>
-            {parseInlineFormatting(boldText, keyPrefix, keyCounterRef)}
+            {renderInlineFormatting(boldText, keyPrefix, keyCounterRef)}
           </Text>
         );
         currentIndex = boldEnd + 2;
@@ -179,7 +41,7 @@ const parseInlineFormatting = (
         if (boldStart > currentIndex) {
           const beforeText = text.substring(currentIndex, boldStart);
           parts.push(
-            ...parseInlineFormatting(beforeText, keyPrefix, keyCounterRef)
+            ...renderInlineFormatting(beforeText, keyPrefix, keyCounterRef)
           );
         }
         const textKey = `${keyPrefix}text-${keyCounterRef.current++}`;
@@ -227,14 +89,14 @@ const parseInlineFormatting = (
         if (italicStart > currentIndex) {
           const beforeText = text.substring(currentIndex, italicStart);
           parts.push(
-            ...parseInlineFormatting(beforeText, keyPrefix, keyCounterRef)
+            ...renderInlineFormatting(beforeText, keyPrefix, keyCounterRef)
           );
         }
         const italicText = text.substring(italicStart + 1, italicEnd);
         const italicKey = `${keyPrefix}italic-${keyCounterRef.current++}`;
         parts.push(
           <Text key={italicKey} style={styles.italic}>
-            {parseInlineFormatting(italicText, keyPrefix, keyCounterRef)}
+            {renderInlineFormatting(italicText, keyPrefix, keyCounterRef)}
           </Text>
         );
         currentIndex = italicEnd + 1;
@@ -243,7 +105,7 @@ const parseInlineFormatting = (
         if (italicStart > currentIndex) {
           const beforeText = text.substring(currentIndex, italicStart);
           parts.push(
-            ...parseInlineFormatting(beforeText, keyPrefix, keyCounterRef)
+            ...renderInlineFormatting(beforeText, keyPrefix, keyCounterRef)
           );
         }
         const textKey = `${keyPrefix}text-${keyCounterRef.current++}`;
@@ -289,7 +151,7 @@ const getColumnFlexValues = (
 
 export const renderMarkdown = (
   nodes: MarkdownNode[],
-  baseStyle: any,
+  baseStyle: StyleProp<TextStyle>,
   feature?: OptionEnum | null
 ): ReactNode[] => {
   return nodes.map((node, index) => {
@@ -301,7 +163,7 @@ export const renderMarkdown = (
       case "header1":
         element = (
           <Text key={`h1-${index}`} style={[baseStyle, styles.header1]}>
-            {parseInlineFormatting(
+            {renderInlineFormatting(
               node.content || "",
               `${nodeKeyPrefix}h1-`,
               keyCounterRef
@@ -313,7 +175,7 @@ export const renderMarkdown = (
       case "header2":
         element = (
           <Text key={`h2-${index}`} style={[baseStyle, styles.header2]}>
-            {parseInlineFormatting(
+            {renderInlineFormatting(
               node.content || "",
               `${nodeKeyPrefix}h2-`,
               keyCounterRef
@@ -325,7 +187,7 @@ export const renderMarkdown = (
       case "header3":
         element = (
           <Text key={`h3-${index}`} style={[baseStyle, styles.header2]}>
-            {parseInlineFormatting(
+            {renderInlineFormatting(
               node.content || "",
               `${nodeKeyPrefix}h3-`,
               keyCounterRef
@@ -359,7 +221,7 @@ export const renderMarkdown = (
                           rowIndex === 0 && styles.tableHeaderText,
                         ]}
                       >
-                        {parseInlineFormatting(
+                        {renderInlineFormatting(
                           cell,
                           `${nodeKeyPrefix}table-${rowIndex}-${cellIndex}-`,
                           cellKeyCounterRef
@@ -383,7 +245,7 @@ export const renderMarkdown = (
                 <View key={`item-${itemIndex}`} style={styles.listItem}>
                   <Text style={[baseStyle, styles.bullet]}>• </Text>
                   <Text style={[baseStyle, styles.listText]}>
-                    {parseInlineFormatting(
+                    {renderInlineFormatting(
                       item,
                       `${nodeKeyPrefix}bullet-${itemIndex}-`,
                       itemKeyCounterRef
@@ -407,7 +269,7 @@ export const renderMarkdown = (
                     {itemIndex + 1}.{" "}
                   </Text>
                   <Text style={[baseStyle, styles.listText]}>
-                    {parseInlineFormatting(
+                    {renderInlineFormatting(
                       item,
                       `${nodeKeyPrefix}numbered-${itemIndex}-`,
                       itemKeyCounterRef
@@ -427,7 +289,7 @@ export const renderMarkdown = (
       case "text":
         element = (
           <Text key={`text-${index}`} style={baseStyle}>
-            {parseInlineFormatting(
+            {renderInlineFormatting(
               node.content || "",
               `${nodeKeyPrefix}text-`,
               keyCounterRef

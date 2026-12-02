@@ -35,7 +35,7 @@ export default function ActivityDetailsScreen() {
   const insets = useSafeAreaInsets();
 
   const [isLoading, setIsLoading] = useState(true);
-  const [activityData, setActivityData] =
+  const [, setActivityData] =
     useState<RegisteredActivityDetailType | null>(null);
 
   const [selectedActivity, setSelectedActivity] = useState<any>(null);

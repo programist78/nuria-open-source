@@ -16,9 +16,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { useRevenueCatStore } from "@/store/useRevenueCatStore";
-import { useUserStore } from "@/store/useUserStore";
 import { ROUTES } from "@/const/routes";
-import { PLAN } from "@/const/plan";
+import { PLAN, type PlanType } from "@/const/plan";
 import { t } from "@/const/translations";
 import { Ionicons } from "@expo/vector-icons";
 import PlanSelectionModal from "@/components/paywall/PlanSelectionModal";
@@ -29,8 +28,6 @@ import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 import { trackTikTokStartTrial } from "@/services/tiktok";
 import { trackAppsFlyerStartTrial } from "@/services/appsflyer";
 import { PAYWALL_THEME } from "@/constants/paywallTheme";
-
-export type PlanType = "yearly" | "monthly";
 
 export default function PaywallScreen() {
   const insets = useSafeAreaInsets();
@@ -49,7 +46,6 @@ export default function PaywallScreen() {
   const hasDiscount = useRevenueCatStore((state) => state.hasDiscount);
   const isInitialized = useRevenueCatStore((state) => state.isInitialized);
   const loadData = useOnboardingStore((state) => state.loadData);
-  const logout = useUserStore((state) => state.logout);
   const purchasePackage = useRevenueCatStore((state) => state.purchasePackage);
   const restorePermissions = useRevenueCatStore(
     (state) => state.restorePermissions
@@ -81,11 +77,6 @@ export default function PaywallScreen() {
   );
   // Get prices
   const yearlyPrice = yearlyPackage?.product.priceString || "69,99 USD";
-  const yearlyMonthlyPrice = yearlyPackage?.product.price
-    ? `${(yearlyPackage.product.price / 12).toFixed(2)} ${
-        yearlyPackage.product.currencyCode
-      }`
-    : "5.83 USD";
   const monthlyPrice = monthlyPackage?.product.priceString || "9.99 USD";
 
   const handleContinue = useNavigationGuard(async () => {
@@ -98,7 +89,7 @@ export default function PaywallScreen() {
     }
     console.log("planType", planType);
 
-    await purchasePackage(planType, setIsLoading, null, async () => {
+    await purchasePackage(planType, setIsLoading, async () => {
       await Promise.allSettled([
         trackTikTokStartTrial(`paywall_${selectedPlan}`),
         trackAppsFlyerStartTrial(`paywall_${selectedPlan}`),

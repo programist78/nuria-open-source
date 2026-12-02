@@ -68,11 +68,10 @@ export default function HomeScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [homeData, setHomeData] = useState<HomeStatisticByDayType | null>(null);
 
-  const [triggerShowIcons, setTriggerShowIcons] = useState(0);
+  const [, setTriggerShowIcons] = useState(0);
   const hasShownIconsRef = useRef(false);
   const currentDayKeyRef = useRef("");
 
-  const addProductModal = useHomeDataStore((state) => state.addProductModal);
   const setAddProductModal = useHomeDataStore(
     (state) => state.setAddProductModal,
   );

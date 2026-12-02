@@ -1,5 +1,6 @@
-import { WeightDynamicType } from "@/api/getWeightDynamic";
-import { SelectedTimeframeType } from "@/app/(tabs)/progress";
+import type { WeightDynamicType } from "@/api/getWeightDynamic";
+
+export type SelectedTimeframeType = "90days" | "6months" | "1year" | "alltime";
 
 export const getWeightDataForTimeframe = (
   weightDynamic: WeightDynamicType | null,
@@ -42,7 +43,7 @@ export const getWeightDataForTimeframe = (
 
 const formatDateForDisplay = (
   dateString: string,
-  timeframe: string
+  timeframe: SelectedTimeframeType
 ): string => {
   const date = new Date(dateString);
 

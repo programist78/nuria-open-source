@@ -1,15 +1,7 @@
 import Colors from "@/constants/colors";
 import { t } from "@/const/translations";
 import { useState } from "react";
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
+import { Modal, Pressable, StyleSheet, TextInput, KeyboardAvoidingView, Platform } from "react-native";
 import Text from "../Text";
 import { sendFeedbackImprovementsMutation } from "@/api/sendFeedbackImprovements";
 

@@ -1,15 +1,11 @@
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { Home, TrendingUp, Settings, Plus, MessageCircle } from "lucide-react-native";
 import { t } from "@/const/translations";
-import { Pressable, View, Platform, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity , StyleSheet } from "react-native";
 import Colors from "@/constants/colors";
-import { StyleSheet } from "react-native";
 import Text from "./Text";
 import { BlurView } from "expo-blur";
-import {
-  initialWindowMetrics,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHomeDataStore } from "@/store/useHomeDataStore";
 
 export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {

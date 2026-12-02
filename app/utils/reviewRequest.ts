@@ -1,5 +1,4 @@
-import { useUserStore } from "@/store/useUserStore";
-import { setUserData } from "@/store/useUserStore";
+import { useUserStore , setUserData } from "@/store/useUserStore";
 import { changeUserMutation } from "@/api/changeUser";
 import { toggleShowRatingModal } from "@/store/useHomeDataStore";
 

@@ -5,7 +5,6 @@ import CreatePlan from "@/assets/icons/createPlan.svg";
 import Choose from "@/assets/icons/choose.svg";
 import GetIdeas from "@/assets/icons/getIdeas.svg";
 import Pisk from "@/assets/icons/pick.svg";
-import Scan from "@/assets/icons/scan.svg";
 import Library from "@/assets/icons/library.svg";
 
 export const options: CoachOptionType[] = [

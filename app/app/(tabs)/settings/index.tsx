@@ -9,17 +9,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useState, useEffect } from "react";
-import {
-  Globe,
-  Mail,
-  FileText,
-  Shield,
-  LogOut,
-  Trash2,
-  GlassWater,
-  Bell,
-} from "lucide-react-native";
-import { MessageSquarePlus as Request } from "lucide-react-native";
+import { Globe, Mail, FileText, Shield, LogOut, Trash2, GlassWater , MessageSquarePlus as Request } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import Text from "@/components/Text";
 import Colors from "@/constants/colors";

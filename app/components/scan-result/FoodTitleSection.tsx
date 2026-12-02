@@ -13,8 +13,6 @@ interface FoodTitleSectionProps {
 export default function FoodTitleSection({
   foodName,
   onEditFoodName,
-  servings,
-  onEditServings,
   timestamp,
 }: FoodTitleSectionProps) {
   return (

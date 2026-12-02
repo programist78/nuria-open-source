@@ -12,7 +12,7 @@ interface RecommendationsState {
   clearRecommendations: () => Promise<void>;
 }
 
-export const useRecommendationsStore = create<RecommendationsState>((set, get) => ({
+export const useRecommendationsStore = create<RecommendationsState>((set) => ({
   recommendations: null,
   isLoading: true,
 

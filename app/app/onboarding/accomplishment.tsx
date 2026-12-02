@@ -12,7 +12,6 @@ import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 
 export default function AccomplishmentScreen() {
   const data = useOnboardingStore((state) => state.data);
-  const progress = useOnboardingStore((state) => state.progress);
   const updateData = useOnboardingStore((state) => state.updateData);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 

@@ -13,7 +13,6 @@ import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 
 export default function ReferralScreen() {
   const data = useOnboardingStore((state) => state.data);
-  const progress = useOnboardingStore((state) => state.progress);
   const updateData = useOnboardingStore((state) => state.updateData);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 
@@ -29,7 +28,7 @@ export default function ReferralScreen() {
   return (
     <OnboardingLayout
       title={t("whereHearAboutUs")}
-      // progress={progress}
+
       footer={
         <Button
           title={t("continue")}

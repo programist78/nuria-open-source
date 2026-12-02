@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { t } from "@/const/translations";
 import { Check, Copy } from "lucide-react-native";
 import colors from "@/constants/colors";
-import { parseMarkdown, renderMarkdown } from "@/utils/markdownSettings";
+import { renderMarkdown } from "@/utils/markdownSettings";
+import { parseMarkdown } from "@/utils/parseCoachMarkdown";
 import * as Clipboard from "expo-clipboard";
 
 type Props = {
@@ -57,7 +58,7 @@ export const ChatMessage = ({ message }: Props) => {
       return text.replace(/\*\*(.*?)\*\*/g, "$1").replace(/\*(.*?)\*/g, "$1");
     };
 
-    nodes.forEach((node, index) => {
+    nodes.forEach((node) => {
       switch (node.type) {
         case "header1":
           result += stripInlineFormatting(node.content || "") + "\n\n";

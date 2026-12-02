@@ -1,4 +1,3 @@
-import { authService, userService } from '../../services';
 import { elevateError } from '../../errors/elevateError';
 import { Context } from '../../types';
 import { withAuth } from '../../decorators/checkAuth';

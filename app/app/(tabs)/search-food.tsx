@@ -45,7 +45,7 @@ export default function SearchFoodScreen() {
     },
   ];
 
-  const handleSelectFood = (food: any) => {
+  const handleSelectFood = () => {
     // TODO: Navigate to scan result with selected food data
     router.push("/(tabs)/home/scan-result" as any);
   };
@@ -91,7 +91,7 @@ export default function SearchFoodScreen() {
                   pressed && styles.foodItemPressed,
                   shadowBoxStyle(),
                 ]}
-                onPress={() => handleSelectFood(food)}
+                onPress={() => handleSelectFood()}
               >
                 <View style={styles.foodIcon}>
                   <Text style={styles.foodIconText}>🍝</Text>

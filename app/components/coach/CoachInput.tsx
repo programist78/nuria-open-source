@@ -25,7 +25,7 @@ type CoachInputProps = {
   handleNext?: () => void;
   attachButtonRef: RefObject<View | null>;
   onAttachPress: () => void;
-  selectedImages: Array<{ uri: string; url: string }>;
+  selectedImages: { uri: string; url: string }[];
   onRemoveImage: (index: number) => void;
   isUploadingImages: boolean;
   attachDisabled?: boolean;

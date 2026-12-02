@@ -6,7 +6,7 @@ import WaterTrackerRecordModel from '../../models/waterTracker/WaterTrackerRecor
 import { getStartEndUtcDates } from '../../utils/date/getStartEndUtcDates';
 
 class WaterTrackerRecordService {
-    private model: typeof WaterTrackerRecordModel = WaterTrackerRecordModel;
+    private readonly model: typeof WaterTrackerRecordModel = WaterTrackerRecordModel;
 
     async getTodayWaterTrackerRecord(
         input: GetTodayWaterTrackerRecordInput,

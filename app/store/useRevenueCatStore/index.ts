@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { devtools } from "zustand/middleware";
 import type { Dispatch, SetStateAction } from "react";
 import Purchases, {
   PurchasesPackage,
@@ -11,8 +10,8 @@ import { PLAN } from "@/const/plan";
 
 interface RevenueCatStore {
   user: RevenueUserType;
-  packages: Array<PurchasesPackage>;
-  subscriptions: Array<string>;
+  packages: PurchasesPackage[];
+  subscriptions: string[];
   isInitialized: boolean;
   hasDiscount: boolean;
   // setIsReady: (isReady: boolean) => void
@@ -20,7 +19,6 @@ interface RevenueCatStore {
   purchasePackage: (
     packType: keyof typeof PLAN,
     setIsLoading: Dispatch<SetStateAction<boolean>>,
-    back: any,
     onSuccess?: () => void
   ) => Promise<void>;
   restorePermissions: () => Promise<CustomerInfo>;
@@ -36,7 +34,7 @@ export const useRevenueCatStore = create<RevenueCatStore>()((set, get) => ({
     set({ hasDiscount });
   },
   setIsInitialized: (isInitialized: boolean) => set({ isInitialized }),
-  purchasePackage: async (packType, setIsLoading, back: any, onSuccess) => {
+  purchasePackage: async (packType, setIsLoading, onSuccess) => {
     const pack = get().packages.find((p) => p.identifier === PLAN[packType]);
 
 
@@ -71,7 +69,7 @@ export const useRevenueCatStore = create<RevenueCatStore>()((set, get) => ({
 
 export const setRevenueUser = (user: RevenueUserType) =>
   useRevenueCatStore.setState({ user });
-export const setPackages = (packages: Array<PurchasesPackage>) =>
+export const setPackages = (packages: PurchasesPackage[]) =>
   useRevenueCatStore.setState({ packages });
-export const setSubscriptions = (subscriptions: Array<string>) =>
+export const setSubscriptions = (subscriptions: string[]) =>
   useRevenueCatStore.setState({ subscriptions });

@@ -3,7 +3,7 @@ import { ISubscription } from '../types/ISubscription';
 import { FilterQuery } from 'mongoose';
 
 class SubscriptionService {
-    private model: typeof SubscriptionModel = SubscriptionModel;
+    private readonly model: typeof SubscriptionModel = SubscriptionModel;
 
     async getNumberSubscriptionsNDaysAgo(daysAgo: number) {
         try {

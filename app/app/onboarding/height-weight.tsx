@@ -117,7 +117,6 @@ export function Picker({ options, selectedIndex, onSelect }: PickerProps) {
 
 export default function HeightWeightScreen() {
   const data = useOnboardingStore((state) => state.data);
-  const progress = useOnboardingStore((state) => state.progress);
   const updateData = useOnboardingStore((state) => state.updateData);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 
@@ -156,7 +155,7 @@ export default function HeightWeightScreen() {
     <OnboardingLayout
       title={t("heightAndWeight")}
       subtitle={t("thisWillBeUsedToCalibrate")}
-      // progress={progress}
+
       footer={<Button title={t("continue")} onPress={handleContinue} />}
       scrollEnabled={false}
     >

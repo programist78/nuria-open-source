@@ -21,7 +21,6 @@ export default function EditModal({
   visible,
   title,
   value,
-  onChangeText,
   onClose,
   onSave,
   unit,

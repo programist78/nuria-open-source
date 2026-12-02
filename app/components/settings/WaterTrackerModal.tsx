@@ -1,6 +1,4 @@
-import { StyleSheet, View, ActivityIndicator } from "react-native";
-import { Pressable } from "react-native";
-import { Modal } from "react-native";
+import { StyleSheet, View, ActivityIndicator , Pressable , Modal } from "react-native";
 import Text from "../Text";
 import { t } from "@/const/translations";
 import Colors from "@/constants/colors";

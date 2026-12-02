@@ -4,7 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 const ONBOARDING_COMPLETION_FINAL_STEP = 109;
 
 class OnboardingCompletionService {
-    private model: typeof OnboardingCompletionModel = OnboardingCompletionModel;
+    private readonly model: typeof OnboardingCompletionModel = OnboardingCompletionModel;
 
     async changeOnboardingCompletion(uniqueId: string, step: number) {
         try {

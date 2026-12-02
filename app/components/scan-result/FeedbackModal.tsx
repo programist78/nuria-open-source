@@ -2,11 +2,16 @@ import Colors from "@/constants/colors";
 import { Modal, Pressable, StyleSheet, TextInput, View } from "react-native";
 import Text from "../Text";
 import { t } from "@/const/translations";
-import { FEEDBACK_OPTIONS } from "./FoodReview";
 import { useState } from "react";
-import { addScannedFoodReviewMutation } from "@/api/addScannedFoodReview";
-import { addBarcodedFoodReviewMutation } from "@/api/addBarcodedFoodReview";
+import { submitFoodReview } from "@/api/submitFoodReview";
 import Toast from "react-native-toast-message";
+
+const FEEDBACK_OPTIONS = [
+  t('feedbackOptionOne'),
+  t('feedbackOptionTwo'),
+  t('feedbackOptionThree'),
+  t('feedbackOptionFour'),
+];
 
 interface FeedbackModalProps {
   visible: boolean;
@@ -48,31 +53,7 @@ export default function FeedbackModal({
     if (!id) return;
 
     try {
-      if (type === "scanned") {
-        const result = await addScannedFoodReviewMutation({
-          input: {
-            scannedFoodId: id,
-            review: {
-              feedback: feedbackString,
-              stars: rating,
-            },
-          },
-        });
-
-        console.log("result from addScannedFoodReviewMutation", result);
-      } else if (type === "barcoded") {
-        const result = await addBarcodedFoodReviewMutation({
-          input: {
-            barcodedFoodId: id,
-            review: {
-              feedback: feedbackString,
-              stars: rating,
-            },
-          },
-        });
-
-        console.log("result from addBarcodedFoodReviewMutation", result);
-      }
+      await submitFoodReview(type, id, { stars: rating, feedback: feedbackString });
 
       if (feedbackString.length !== 0) {
         Toast.show({

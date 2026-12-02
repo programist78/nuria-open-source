@@ -30,7 +30,6 @@ export * from './email/sendReEngagementEmails';
 export * from './email/getGoalText';
 
 // User
-export * from './user/toAuthResponse';
 export * from './user/toUserDto';
 export * from './user/isEmail';
 export * from './user/passwordUtils';

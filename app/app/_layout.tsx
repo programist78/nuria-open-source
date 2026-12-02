@@ -5,7 +5,6 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LocaleProvider } from "@/contexts/LocaleContext";
 import { ApolloProvider } from "@apollo/client/react";
 import apolloClient from "@/config/apollo";
-import treeBuilder from "@/utils/treeBuilder";
 import { t } from "@/const/translations";
 import { Platform, View } from "react-native";
 import AuthProvider from "@/providers/AuthProvider";
@@ -37,24 +36,24 @@ function RootLayoutNav() {
   );
 }
 
-const ProvidersTree = treeBuilder([
-  [ApolloProvider, { client: apolloClient }],
-  [AuthProvider],
-  [LocaleProvider],
-  [ThemeProvider],
-  [GestureHandlerRootView, { style: { flex: 1 } }],
-]);
-
 export default function RootLayout() {
   return (
     <View style={{ flex: 1 }}>
-      <ProvidersTree>
-        <NotificationProvider />
-        <MarketingSdkHandler />
-        <NotificationHandler />
-        <DeepLinkHandler />
-        <RootLayoutNav />
-      </ProvidersTree>
+      <ApolloProvider client={apolloClient}>
+        <AuthProvider>
+          <LocaleProvider>
+            <ThemeProvider>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <NotificationProvider />
+                <MarketingSdkHandler />
+                <NotificationHandler />
+                <DeepLinkHandler />
+                <RootLayoutNav />
+              </GestureHandlerRootView>
+            </ThemeProvider>
+          </LocaleProvider>
+        </AuthProvider>
+      </ApolloProvider>
     </View>
   );
 }

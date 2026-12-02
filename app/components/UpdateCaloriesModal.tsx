@@ -58,7 +58,7 @@ export default function UpdateCaloriesModal() {
         });
       }
     } catch (error) {
-      console.error("error");
+      console.error("Unable to update calorie recommendations", error);
     } finally {
       toggleUpdateCaloriesModal(false);
     }

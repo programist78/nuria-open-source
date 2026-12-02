@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { Keyboard, NativeSyntheticEvent, NativeScrollEvent } from "react-native";
-import { FlatList } from "react-native";
+import { Keyboard, NativeSyntheticEvent, NativeScrollEvent , FlatList } from "react-native";
 import {
   ChatMessageType,
   createChatMesageMutation,

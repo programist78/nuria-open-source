@@ -21,7 +21,6 @@ import { useState } from "react";
 import * as AppleAuthentication from "expo-apple-authentication";
 import Icon from "@/components/Icon";
 import { t } from "@/const/translations";
-import { ROUTES } from "@/const/routes";
 import {
   useRevenueCatStore,
   setSubscriptions,
@@ -33,8 +32,8 @@ import { ONBOARDING_THEME } from "@/constants/onboardingTheme";
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [isAppleLoading, setIsAppleLoading] = useState(false);
+  const [, setIsGoogleLoading] = useState(false);
+  const [, setIsAppleLoading] = useState(false);
   const [isDemoLoading, setIsDemoLoading] = useState(false);
 
   const authThrowThirdParty = useUserStore(

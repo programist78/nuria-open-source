@@ -137,7 +137,6 @@ function Picker({ options, selectedIndex, onSelect }: PickerProps) {
 
 export default function BirthdateScreen() {
   const data = useOnboardingStore((state) => state.data);
-  const progress = useOnboardingStore((state) => state.progress);
   const updateData = useOnboardingStore((state) => state.updateData);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 

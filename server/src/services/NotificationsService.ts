@@ -1,15 +1,11 @@
 import { FilterQuery } from 'mongoose';
 import { elevateError } from '../errors/elevateError';
-import {
-    ChangeDailyNotificationsInput,
-    ChangeNotificationInput,
-    NotificationType,
-} from '../generated/graphql';
+import { ChangeDailyNotificationsInput, ChangeNotificationInput } from '../generated/graphql';
 import NotificationsModel from '../models/NotificationsModel';
 import { INotification } from '../types';
 
 class NotificationsService {
-    private model: typeof NotificationsModel = NotificationsModel;
+    private readonly model: typeof NotificationsModel = NotificationsModel;
 
     async getActiveNotificationsWithFilter(
         filter: FilterQuery<INotification>

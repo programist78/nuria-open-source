@@ -4,7 +4,7 @@ interface CoachState {
   isSideSheetVisible: boolean;
 }
 
-export const useCoachStore = create<CoachState>((set, get) => ({
+export const useCoachStore = create<CoachState>(() => ({
   isSideSheetVisible: false,
 }));
 

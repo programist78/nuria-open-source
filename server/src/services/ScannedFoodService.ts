@@ -1,12 +1,5 @@
 import { prompts } from '../constants/aIntelligence/prompts';
-import {
-    AddScannedFoodReviewInput,
-    ChangeScannedFoodInput,
-    ChangeUserInfoInput,
-    IngredientInput,
-    SaveUserInfoInput,
-    ScanningStatus,
-} from '../generated/graphql';
+import { AddScannedFoodReviewInput, ChangeScannedFoodInput, IngredientInput, ScanningStatus } from '../generated/graphql';
 import ScannedFoodModel from '../models/ScannedFoodModel';
 import { CreateScannedFoodUserIdInput } from '../types/sockets/CreateScannedFoodInput';
 import chatGPTService from './ai/ChatGPTService';
@@ -14,7 +7,7 @@ import { TgApi } from '../managers/tg/TgApi';
 import { config } from '../constants/config/env';
 
 class ScannedFoodService {
-    private model: typeof ScannedFoodModel = ScannedFoodModel;
+    private readonly model: typeof ScannedFoodModel = ScannedFoodModel;
 
     async getScannedFood(scannedFoodId: string, userId: string) {
         try {

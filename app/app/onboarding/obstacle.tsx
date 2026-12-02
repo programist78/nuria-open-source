@@ -6,14 +6,11 @@ import OptionCard from "@/components/OptionCard";
 import { Obstacle } from "@/types/onboarding";
 import { useOnboardingStore } from "@/store/useOnboardingStore";
 import { ROUTES } from "@/const/routes";
-import Icon from "@/components/Icon";
-import Colors from "@/constants/colors";
 import { t } from "@/const/translations";
 import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 
 export default function ObstacleScreen() {
   const data = useOnboardingStore((state) => state.data);
-  const progress = useOnboardingStore((state) => state.progress);
   const updateData = useOnboardingStore((state) => state.updateData);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 
@@ -30,7 +27,7 @@ export default function ObstacleScreen() {
     <OnboardingLayout
       title={t("whatsStopping")}
       subtitle={t("thisWillBeUsedToCalibrate")}
-      // progress={progress}
+
       footer={
         <Button
           title={t("continue")}

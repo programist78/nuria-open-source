@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { devtools } from "zustand/middleware";
 import { Alert, Linking } from "react-native";
 import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
@@ -46,7 +45,7 @@ interface UseUseNotificationStoreType {
 }
 
 export const useNotificationStore = create<UseUseNotificationStoreType>()(
-  (set, get) => ({
+  (set) => ({
     pushToken: null,
     notification: null,
     lastNotificationData: null,
@@ -54,7 +53,7 @@ export const useNotificationStore = create<UseUseNotificationStoreType>()(
 
     requestPermission: async () => {
       try {
-        const { status, canAskAgain } =
+        const { canAskAgain } =
           await Notifications.requestPermissionsAsync();
 
         if (!canAskAgain) {

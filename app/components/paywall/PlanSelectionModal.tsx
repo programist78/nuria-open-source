@@ -8,7 +8,7 @@ import {
 import Text from "../Text";
 import { t } from "@/const/translations";
 import Colors from "@/constants/colors";
-import { PlanType } from "@/app/onboarding/paywall";
+import type { PlanType } from "@/const/plan";
 import { PAYWALL_THEME } from "@/constants/paywallTheme";
 
 type Props = {

@@ -8,7 +8,7 @@ const httpLink = new HttpLink({
     uri: `${backendUrl}/graphql`
 })
 
-const authLink = new SetContextLink(async (prevContext, operation) => {
+const authLink = new SetContextLink(async (prevContext) => {
     const storageToken = await tokenService.get()
 
     return {

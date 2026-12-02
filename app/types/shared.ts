@@ -8,6 +8,6 @@ export type UserType = {
 
 export interface RevenueUserType {
   cookies: number
-  items: Array<string>
+  items: string[]
   pro: boolean
 }

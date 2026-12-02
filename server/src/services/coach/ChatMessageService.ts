@@ -15,14 +15,9 @@ import chatGPTService from '../ai/ChatGPTService';
 // Constants for chat history context
 const MAX_CONTEXT_MESSAGES = 12;
 const AI_MODEL = 'gpt-6.1-sol';
-const MAX_TOKENS = 4000;
-
-interface CoachMessageResponse {
-    message: string;
-}
 
 class ChatMessageService {
-    private model: typeof ChatMessageModel = ChatMessageModel;
+    private readonly model: typeof ChatMessageModel = ChatMessageModel;
 
     async getChatMessages(
         input: GetChatMessagesInput,

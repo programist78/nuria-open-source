@@ -11,7 +11,6 @@ import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 
 export default function GenderScreen() {
   const data = useOnboardingStore((state) => state.data);
-  const progress = useOnboardingStore((state) => state.progress);
   const updateData = useOnboardingStore((state) => state.updateData);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 
@@ -28,7 +27,7 @@ export default function GenderScreen() {
     <OnboardingLayout
       title={t("chooseYourGender")}
       subtitle={t("thisWillBeUsedToCalibrate")}
-      // progress={progress}
+
       showBack={true}
       footer={
         <Button

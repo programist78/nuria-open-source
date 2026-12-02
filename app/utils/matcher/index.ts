@@ -6,7 +6,7 @@ type Matcher<T, R> = {
 };
 
 const match = <T, R>(data: T) => {
-  const cases: Array<Matcher<T, R>> = [];
+  const cases: Matcher<T, R>[] = [];
 
   return {
     with(pattern: Pattern<T>, callback: () => R) {

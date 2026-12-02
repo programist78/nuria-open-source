@@ -1,4 +1,3 @@
-import { SystemMode } from "@/app/(tabs)/scanner";
 import React, { useEffect } from "react";
 import {
   Text,
@@ -13,21 +12,21 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-type SystemSwitcherProps = {
-  options: SystemMode[];
+type SystemSwitcherProps<Mode extends string> = {
+  options: Mode[];
   labels: string[];
-  value: SystemMode;
-  onChange: (value: SystemMode) => void;
+  value: Mode;
+  onChange: (value: Mode) => void;
   isLoading: boolean;
 };
 
-export default function SystemSwitcher({
+export default function SystemSwitcher<Mode extends string>({
   options,
   labels,
   value,
   onChange,
   isLoading,
-}: SystemSwitcherProps) {
+}: SystemSwitcherProps<Mode>) {
   const [layout, setLayout] = React.useState<{ width: number; height: number }>(
     { width: 0, height: 0 }
   );

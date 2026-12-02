@@ -5,12 +5,10 @@ import {
   SafeAreaView,
   ActivityIndicator,
   Alert,
-} from "react-native";
+ BackHandler , Pressable } from "react-native";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
-import { BackHandler } from "react-native";
-import { useNavigation } from "@react-navigation/native";
-import { usePreventRemove } from "@react-navigation/native";
+import { useNavigation , usePreventRemove } from "@react-navigation/native";
 import Colors from "@/constants/colors";
 import {
   EditModal,
@@ -31,7 +29,6 @@ import {
 } from "@/api/getBarcodedFood";
 import { changeBarcodedFoodMutation } from "@/api/changeBarcodedFood";
 import Text from "@/components/Text";
-import { Pressable } from "react-native";
 import { Edit2 } from "lucide-react-native";
 import { t } from "@/const/translations";
 import tokenService from "@/services/token";

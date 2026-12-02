@@ -124,7 +124,3 @@ export const getNotificationContent = async (
         throw error;
     }
 };
-
-const shortifyText = (text: string, maxLength: number = 50) => {
-    return text.length > maxLength ? text.slice(0, maxLength) + '...' : text;
-};

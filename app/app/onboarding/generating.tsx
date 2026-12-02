@@ -12,10 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ROUTES } from "@/const/routes";
 import { useOnboardingStore } from "@/store/useOnboardingStore";
 import { useRecommendationsStore } from "@/store/useRecommendationsStore";
-import {
-  getAppropriateDailyRecommendationsQuery,
-  DailyRecommendationsType,
-} from "@/api/getAppropriateDailyRecommendations";
+import { getAppropriateDailyRecommendationsQuery } from "@/api/getAppropriateDailyRecommendations";
 import { mapOnboardingDataToRecommendationsInput } from "@/utils/onboardingMapper";
 import { t } from "@/const/translations";
 import MascotHero from "@/components/onboarding/MascotHero";
@@ -37,7 +34,7 @@ export default function GeneratingScreen() {
   const setRecommendations = useRecommendationsStore(
     (state) => state.setRecommendations
   );
-  const [isDataFetched, setIsDataFetched] = useState(false);
+  const [, setIsDataFetched] = useState(false);
   const CHECKLIST_ITEMS = getChecklistItems();
 
   useEffect(() => {

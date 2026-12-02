@@ -1,6 +1,6 @@
 import { MailtrapClient } from 'mailtrap';
 import { config } from '../../constants/config/env';
-import { EmailSendData, EmailTemplateType } from '../../types/email/IEmailCampaign';
+import { EmailSendData } from '../../types/email/IEmailCampaign';
 import { getEmailTemplate } from '../../utils/email/emailTemplates';
 
 class EmailService {

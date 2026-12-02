@@ -10,7 +10,6 @@ import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 import { ONBOARDING_THEME } from "@/constants/onboardingTheme";
 
 export default function LongTermResultsScreen() {
-  const progress = useOnboardingStore((state) => state.progress);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 
   const handleContinue = useNavigationGuard(() => {
@@ -21,7 +20,7 @@ export default function LongTermResultsScreen() {
   return (
     <OnboardingLayout
       title={t("mealionCreatesLongTerm")}
-      // progress={progress}
+
       footer={<Button title={t("continue")} onPress={handleContinue} />}
     >
       <View style={styles.chartContainer}>

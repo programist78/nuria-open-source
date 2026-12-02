@@ -8,14 +8,14 @@ import {
     AffiliateAuthResponse,
     ChangeAffiliateCodeInput,
 } from '../generated/graphql';
-import { createPasswordHash, comparePasswordHash } from '../utils';
+import { createPasswordHash, comparePasswordHash } from '../utils/user/passwordUtils';
 import {
     getCommissionForProduct,
     SIX_MONTHS_MS,
 } from '../constants/affiliate/commissions';
 
 class AffiliateService {
-    private model: typeof AffiliateModel = AffiliateModel;
+    private readonly model: typeof AffiliateModel = AffiliateModel;
 
     async getAffiliateByEmail(email: string): Promise<IAffiliate | null> {
         return await this.model.findOne({ email });
@@ -32,7 +32,6 @@ class AffiliateService {
             return this.toAffiliateAuthResponse(affiliate);
         } catch (err) {
             elevateError(err);
-            throw err;
         }
     }
 
@@ -64,7 +63,6 @@ class AffiliateService {
             return this.toAffiliateAuthResponse(newAffiliate);
         } catch (error) {
             elevateError(error);
-            throw error;
         }
     }
 
@@ -88,7 +86,6 @@ class AffiliateService {
             return this.toAffiliateAuthResponse(affiliate);
         } catch (error) {
             elevateError(error);
-            throw error;
         }
     }
 
@@ -117,7 +114,6 @@ class AffiliateService {
             return true;
         } catch (error) {
             elevateError(error);
-            throw error;
         }
     }
 
@@ -129,7 +125,6 @@ class AffiliateService {
             }
         } catch (error) {
             elevateError(error);
-            throw error;
         }
     }
 
@@ -141,7 +136,6 @@ class AffiliateService {
             );
         } catch (error) {
             elevateError(error);
-            throw error;
         }
     }
 
@@ -239,7 +233,6 @@ class AffiliateService {
         } catch (error) {
             console.error('Error processing affiliate commission:', error);
             elevateError(error);
-            throw error;
         }
     }
 
@@ -253,7 +246,6 @@ class AffiliateService {
             return await this.model.findOne({ referralCode });
         } catch (error) {
             elevateError(error);
-            throw error;
         }
     }
 

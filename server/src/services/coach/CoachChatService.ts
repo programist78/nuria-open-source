@@ -4,11 +4,10 @@ import {
     OffsetLimitInput,
 } from '../../generated/graphql';
 import CoachChatModel from '../../models/coach/CoachChatModel';
-import { ICoachChat } from '../../types/coach/ICoachChat';
 import { toCoachChatsDto } from '../../utils/coach/coachChat/toCoachChatsDto';
 
 class CoachChatService {
-    private model: typeof CoachChatModel = CoachChatModel;
+    private readonly model: typeof CoachChatModel = CoachChatModel;
 
     async getOneCoachChat(id: string, userId: string) {
         try {

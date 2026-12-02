@@ -75,7 +75,6 @@ export const renderWorkoutIcon = (count: number) => {
 
 export default function WorkoutsScreen() {
   const data = useOnboardingStore((state) => state.data);
-  const progress = useOnboardingStore((state) => state.progress);
   const updateData = useOnboardingStore((state) => state.updateData);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 
@@ -92,7 +91,7 @@ export default function WorkoutsScreen() {
     <OnboardingLayout
       title={t("howManyWorkouts")}
       subtitle={t("thisWillBeUsedToCalibrate")}
-      // progress={progress}
+
       footer={
         <Button
           title={t("continue")}

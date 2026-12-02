@@ -1,8 +1,4 @@
-import {
-    PutObjectCommand,
-    DeleteObjectCommand,
-    ObjectCannedACL,
-} from '@aws-sdk/client-s3';
+import { PutObjectCommand } from '@aws-sdk/client-s3';
 import { config } from '../../constants/config/env';
 import { getS3Client } from '../../constants/config/awsConfig';
 import crypto from 'crypto';

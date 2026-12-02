@@ -18,7 +18,6 @@ export default function FailedMealCard({
   id,
   type,
   imageUrl,
-  time,
   scanningError,
   onClose,
 }: FailedMealCardProps) {

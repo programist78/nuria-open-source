@@ -53,8 +53,8 @@ export default function SaveProgressScreen() {
   const loadRecommendations = useRecommendationsStore(
     (state) => state.loadRecommendations
   );
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [isAppleLoading, setIsAppleLoading] = useState(false);
+  const [, setIsGoogleLoading] = useState(false);
+  const [, setIsAppleLoading] = useState(false);
   const [isDemoLoading, setIsDemoLoading] = useState(false);
 
   const hasDiscount = useRevenueCatStore((state) => state.hasDiscount);
@@ -114,7 +114,7 @@ export default function SaveProgressScreen() {
     try {
       const userInfoInput = mapOnboardingDataToUserInfo(onboardingData);
 
-      const userInfoResponse = await saveUserInfoMutation({
+      await saveUserInfoMutation({
         input: userInfoInput,
       });
 

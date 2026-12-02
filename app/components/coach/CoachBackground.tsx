@@ -1,9 +1,5 @@
 import { StyleSheet } from "react-native";
-import Animated, {
-  SharedValue,
-  useAnimatedReaction,
-  runOnJS,
-} from "react-native-reanimated";
+import { SharedValue, useAnimatedReaction, runOnJS, } from "react-native-reanimated";
 import { useState, useEffect } from "react";
 import { Defs, RadialGradient, Rect, Stop, Svg } from "react-native-svg";
 import colors from "@/constants/colors";

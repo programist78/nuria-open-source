@@ -6,8 +6,7 @@ import {
   withTiming,
   runOnJS,
 } from "react-native-reanimated";
-import { useCoachStore } from "@/store/useCoachStore";
-import { toggleSideSheet } from "@/store/useCoachStore";
+import { useCoachStore , toggleSideSheet } from "@/store/useCoachStore";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 

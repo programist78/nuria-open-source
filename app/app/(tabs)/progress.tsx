@@ -35,11 +35,10 @@ import {
   getDateRangeForTimeframe,
   getDaysArray,
   getWeightDataForTimeframe,
+  type SelectedTimeframeType,
 } from "@/utils/progress";
 import { shadowBoxStyle } from "@/utils/shadowStyle";
 import { fetchCaloriesAndOpenModal } from "@/utils/fetchCaloriesAndOpenModal";
-
-export type SelectedTimeframeType = "90days" | "6months" | "1year" | "alltime";
 
 export default function ProgressScreen() {
   const [isLoading, setIsLoading] = useState(true);
@@ -162,22 +161,6 @@ export default function ProgressScreen() {
     weightDynamic,
     selectedTimeframe
   );
-  const goalWeight = weightDynamic?.goalWeightKg || 60;
-  const startWeight = weightDynamic?.startedWithWeightKg || currentWeight;
-
-  const progressPercentage =
-    startWeight && goalWeight && currentWeight
-      ? Math.min(
-          100,
-          Math.max(
-            0,
-            Math.round(
-              ((startWeight - currentWeight) / (startWeight - goalWeight)) * 100
-            )
-          )
-        )
-      : 0;
-
   const currentCaloriesData = getDaysArray(statisticsData);
   const totalCalories = currentCaloriesData.reduce(
     (sum, day) => sum + day.calories,

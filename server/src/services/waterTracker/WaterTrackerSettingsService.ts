@@ -2,7 +2,7 @@ import { ChangeWaterTrackerSettingsInput } from '../../generated/graphql';
 import WaterTrackerSettingsModel from '../../models/waterTracker/WaterTrackerSettingsModel';
 
 class WaterTrackerSettingsService {
-    private model: typeof WaterTrackerSettingsModel = WaterTrackerSettingsModel;
+    private readonly model: typeof WaterTrackerSettingsModel = WaterTrackerSettingsModel;
 
     async getWaterTrackerSettings(userId: string) {
         try {

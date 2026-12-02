@@ -3,7 +3,7 @@ import { StyleSheet, View, Pressable, Animated } from "react-native";
 import Text from "@/components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Colors from "@/constants/colors";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { ROUTES } from "@/const/routes";
 import { t } from "@/const/translations";
 

@@ -9,7 +9,6 @@ import { t } from '@/const/translations';
 import { ONBOARDING_THEME } from '@/constants/onboardingTheme';
 
 export default function RolloverScreen() {
-  const progress = useOnboardingStore((state) => state.progress);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 
   const handleYes = () => {
@@ -24,7 +23,7 @@ export default function RolloverScreen() {
 
   return (
     <OnboardingLayout
-      // progress={progress}
+
       footer={
         <View style={styles.buttonContainer}>
           <Button title={t("no")} variant="secondary" onPress={handleNo} fullWidth={false} />

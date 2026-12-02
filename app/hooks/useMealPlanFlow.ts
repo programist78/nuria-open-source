@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { t } from "@/const/translations";
-import { OptionEnum } from "@/types/coach";
 
 export type MealPlanStep = "first" | "second" | null;
 
-export function useMealPlanFlow(currentFeature: OptionEnum | null) {
+export function useMealPlanFlow() {
   const [mealPlanStep, setMealPlanStep] = useState<MealPlanStep>(null);
   const [firstAnswer, setFirstAnswer] = useState("");
   const [selectedMealPlanDays, setSelectedMealPlanDays] = useState<

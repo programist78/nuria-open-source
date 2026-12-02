@@ -5,7 +5,7 @@ import {
 import RegisteredActivityModel from '../models/RegisteredActivityModel';
 
 class RegisteredActivityService {
-    private model: typeof RegisteredActivityModel = RegisteredActivityModel;
+    private readonly model: typeof RegisteredActivityModel = RegisteredActivityModel;
 
     async getRegisteredActivity(registeredActivityId: string, userId: string) {
         try {

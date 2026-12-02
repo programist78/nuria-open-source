@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Keyboard, Modal, Pressable, TextInput, View } from "react-native";
+import { Keyboard, Modal, Pressable, TextInput, View , StyleSheet } from "react-native";
 import Text from "../Text";
 import { t } from "@/const/translations";
 import Colors from "@/constants/colors";
-import { StyleSheet } from "react-native";
 import {
   toggleShowFoodComment,
   useHomeDataStore,

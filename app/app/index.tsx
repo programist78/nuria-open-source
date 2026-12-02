@@ -8,7 +8,7 @@ import { useRevenueCatStore } from "@/store/useRevenueCatStore";
 import { useNotificationStore } from "@/store/useNotificationStore";
 import * as Notifications from "expo-notifications";
 
-export default () => {
+export default function IndexScreen() {
   const isLoadingUser = useUserStore((state) => state.isLoading);
   const isLoadingUserInfo = useUserInfoStore((state) => state.isLoading);
   const isOnboardingInProgress = useUserStore(
@@ -58,4 +58,4 @@ export default () => {
 
   console.log("🚀 Redirecting to:", redirectUrl);
   return <Redirect href={redirectUrl} />;
-};
+}

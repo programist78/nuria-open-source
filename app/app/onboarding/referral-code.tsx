@@ -16,7 +16,6 @@ import Text from "@/components/Text";
 import colors from "@/constants/colors";
 import { useState } from "react";
 import { Check, X } from "lucide-react-native";
-import { changeUserInfoMutation } from "@/api/changeUserInfo";
 import { checkAffiliateCodeMutation } from "@/api/checkAffiliateCode";
 import { useRevenueCatStore } from "@/store/useRevenueCatStore";
 

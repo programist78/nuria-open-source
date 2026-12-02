@@ -1,6 +1,5 @@
 import EmailMarketingStatModel from '../models/EmailMarketingStatModel';
 import SubscriptionModel from '../models/SubscriptionModel';
-import UserModel from '../models/UserModel';
 import { EmailTemplateType } from '../types/email/IEmailCampaign';
 
 class EmailMarketingStatService {

@@ -2,7 +2,7 @@ import Colors from "@/constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
 import Text from "../Text";
-import { PlanType } from "@/app/onboarding/paywall";
+import type { PlanType } from "@/const/plan";
 import { t } from "@/const/translations";
 
 export default function TimeLineSection({

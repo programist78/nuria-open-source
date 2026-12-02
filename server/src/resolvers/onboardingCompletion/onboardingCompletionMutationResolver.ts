@@ -1,5 +1,4 @@
 import { elevateError } from '../../errors/elevateError';
-import { Context } from '../../types';
 import {
     ChangeOnboardingCompletionInput
 } from '../../generated/graphql';
@@ -10,8 +9,7 @@ const onboardingCompletionMutationResolver = {
         changeOnboardingCompletion:
             async (
                 _: unknown,
-                { input }: { input: ChangeOnboardingCompletionInput },
-                context: Context
+                { input }: { input: ChangeOnboardingCompletionInput }
             ) => {
                 try {
                     return await onboardingCompletionService.changeOnboardingCompletion(input.uniqueId, input.step);

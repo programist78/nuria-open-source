@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
-} from "react-native";
+ Animated } from "react-native";
 import { useState, useRef, useEffect } from "react";
 import { router } from "expo-router";
 import { ArrowLeft, Mic } from "lucide-react-native";
@@ -19,7 +19,6 @@ import {
   ExpoSpeechRecognitionModule,
   useSpeechRecognitionEvent,
 } from "expo-speech-recognition";
-import { Animated } from "react-native";
 import tokenService from "@/services/token";
 import { emitWithRetry } from "@/config/socket";
 import { getLanguageNameInEnglish } from "@/utils/languageMapper";

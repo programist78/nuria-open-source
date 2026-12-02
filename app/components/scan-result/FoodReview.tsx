@@ -6,8 +6,7 @@ import Colors from "@/constants/colors";
 import Text from "@/components/Text";
 import { t } from "@/const/translations";
 import { ReviewType } from "@/api/getHomeStatisticByDay";
-import { addScannedFoodReviewMutation } from "@/api/addScannedFoodReview";
-import { addBarcodedFoodReviewMutation } from "@/api/addBarcodedFoodReview";
+import { submitFoodReview } from "@/api/submitFoodReview";
 import FeedbackModal from "./FeedbackModal";
 
 interface FoodReviewProps {
@@ -15,13 +14,6 @@ interface FoodReviewProps {
   type: "scanned" | "barcoded";
   id?: string;
 }
-
-export const FEEDBACK_OPTIONS = [
-  t('feedbackOptionOne'),
-  t('feedbackOptionTwo'),
-  t('feedbackOptionThree'),
-  t('feedbackOptionFour'),
-];
 
 export default function FoodReview({ review, type, id }: FoodReviewProps) {
   const [rating, setRating] = useState(review?.stars || 0);
@@ -36,25 +28,7 @@ export default function FoodReview({ review, type, id }: FoodReviewProps) {
     try {
       if (!id) return;
 
-      if (type === "scanned") {
-        const result = await addScannedFoodReviewMutation({
-          input: {
-            scannedFoodId: id,
-            review: { stars: selectedRating },
-          },
-        });
-
-        console.log("response from addScannedFoodReviewMutation", result);
-      } else {
-        const result = await addBarcodedFoodReviewMutation({
-          input: {
-            barcodedFoodId: id,
-            review: { stars: selectedRating },
-          },
-        });
-
-        console.log("response from addBarcodedFoodReviewMutation", result);
-      }
+      await submitFoodReview(type, id, { stars: selectedRating });
     } catch (error) {
       console.error("Error while sending stars review", error);
     }

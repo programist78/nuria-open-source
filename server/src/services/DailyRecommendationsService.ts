@@ -1,12 +1,8 @@
-import {
-    ChangeDailyRecommendationsInput,
-    GetAppropriateDailyRecommendationsInput,
-    SaveDailyRecommendationsInput,
-} from '../generated/graphql';
+import { ChangeDailyRecommendationsInput, SaveDailyRecommendationsInput } from '../generated/graphql';
 import DailyRecommendationsModel from '../models/DailyRecommendationsModel';
 
 class DailyRecommendationsService {
-    private model: typeof DailyRecommendationsModel = DailyRecommendationsModel;
+    private readonly model: typeof DailyRecommendationsModel = DailyRecommendationsModel;
 
     async getDailyRecommendations(userId: string) {
         try {

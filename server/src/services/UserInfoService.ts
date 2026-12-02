@@ -3,7 +3,7 @@ import UserInfoModel from '../models/UserInfoModel';
 import affiliateService from './AffiliateService';
 
 class UserInfoService {
-    private model: typeof UserInfoModel = UserInfoModel;
+    private readonly model: typeof UserInfoModel = UserInfoModel;
 
     async getUserInfoWithCheck(userId: string) {
         try {

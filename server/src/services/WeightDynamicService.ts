@@ -1,11 +1,10 @@
 import { AddWeightUpdateInput } from '../generated/graphql';
 import WeightDynamicModel from '../models/WeightDynamicModel';
-import UserInfoModel from '../models/UserInfoModel';
 import userInfoService from './UserInfoService';
 import { IWeightDynamic } from '../types/IWeightDynamic';
 
 class WeightDynamicService {
-    private model: typeof WeightDynamicModel = WeightDynamicModel;
+    private readonly model: typeof WeightDynamicModel = WeightDynamicModel;
 
     async getWeightDynamic(userId: string) {
         try {

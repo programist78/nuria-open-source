@@ -16,7 +16,6 @@ interface CaloriesCardProps {
 
 export default function CaloriesCard({
   caloriesLeft,
-  caloriesGoal,
   progress,
 }: CaloriesCardProps) {
   const size = PROGRESS_RING_SIZE;

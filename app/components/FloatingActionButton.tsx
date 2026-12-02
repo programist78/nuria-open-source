@@ -16,7 +16,6 @@ type Props = {
 export default function FloatingActionButton({
   modalVisible,
   setModalVisible,
-  triggerShowIcons = 0,
 }: Props) {
   const isScanningInstructionsShown = useUserStore(
     (state) => state.user?.isScanningInstructionsShown

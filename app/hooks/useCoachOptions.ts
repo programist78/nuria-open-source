@@ -3,7 +3,6 @@ import {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { OptionEnum } from "@/types/coach";
 
 export function useCoachOptions() {
   const [expandedId, setExpandedId] = useState<string | null>(null);

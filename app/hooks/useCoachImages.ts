@@ -8,7 +8,7 @@ const MAX_IMAGES = 10;
 
 export function useCoachImages() {
   const [selectedImages, setSelectedImages] = useState<
-    Array<{ uri: string; url: string }>
+    { uri: string; url: string }[]
   >([]);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
   const [attachButtonLayout, setAttachButtonLayout] = useState<{

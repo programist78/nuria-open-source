@@ -1,4 +1,3 @@
-import { prompts } from '../../../constants/aIntelligence/prompts';
 import { withAuth } from '../../../decorators/checkAuth';
 import { elevateError } from '../../../errors/elevateError';
 import { CreateChatMessageInput, FirstUsedFeature } from '../../../generated/graphql';

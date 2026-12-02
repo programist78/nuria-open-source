@@ -53,7 +53,7 @@ export default function RegisterActivityScreen() {
         ? parseInt(customCalories)
         : estimatedCalories;
 
-      const response = await createRegisteredActivityMutation({
+      await createRegisteredActivityMutation({
         input: {
           type: selectedActivity.enumValue,
           durationMin: parseInt(duration),

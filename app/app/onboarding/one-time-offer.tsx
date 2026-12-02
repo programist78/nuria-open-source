@@ -89,7 +89,6 @@ export default function OneTimeOfferScreen() {
     await purchasePackage(
       "ANNUAL_OFFER" as keyof typeof PLAN,
       setIsLoading,
-      null,
       async () => {
         await Promise.allSettled([
           trackTikTokStartTrial("one_time_offer"),

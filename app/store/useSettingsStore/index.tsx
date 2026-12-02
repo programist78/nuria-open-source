@@ -5,10 +5,9 @@ import {
 import {
   getWaterTrackerSettingsQuery,
   WaterTrackerSettingsType,
-} from "@/api/getWaterTrackerSettings";
+ WaterUnitEnum } from "@/api/getWaterTrackerSettings";
 import { changeWaterTrackerRecordMutation } from "@/api/changeWaterTrackerRecord";
 import { changeWaterTrackerSettingsMutation } from "@/api/changeWaterTrackerSettings";
-import { WaterUnitEnum } from "@/api/getWaterTrackerSettings";
 import { create } from "zustand";
 
 interface UseSettingsStoreType {

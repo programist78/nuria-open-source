@@ -25,7 +25,6 @@ type TooltipProps = {
 export default function Tooltip({
   text,
   visible,
-  onDismiss,
   position = "top",
   targetLayout,
   offset = 8,

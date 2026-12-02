@@ -1,5 +1,4 @@
 import { Document, Types } from 'mongoose';
-import { Ingredient } from '../generated/graphql';
 
 export enum BarcodeDataProvider {
     BARCODE_LOOKUP = 'BARCODE_LOOKUP',

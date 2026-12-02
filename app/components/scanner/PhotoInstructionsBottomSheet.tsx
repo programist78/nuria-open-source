@@ -5,7 +5,7 @@ import {
   Pressable,
   Modal,
   Animated,
-} from "react-native";
+ Dimensions } from "react-native";
 import {
   Camera,
   Sun,
@@ -30,7 +30,6 @@ import {
 import { setUserData, useUserStore } from "@/store/useUserStore";
 import { changeUserMutation } from "@/api/changeUser";
 import { router } from "expo-router";
-import { Dimensions } from "react-native";
 
 interface AnimatedDotProps {
   isActive: boolean;

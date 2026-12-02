@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
-import Colors from '@/constants/colors';
 import { ONBOARDING_THEME } from "@/constants/onboardingTheme";
 
 interface ProgressBarProps {

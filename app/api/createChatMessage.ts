@@ -7,7 +7,7 @@ export type CreateChatMessageInput = {
   createdAt: string;
   feature?: OptionEnum | null;
   fileUrl?: string | null;
-  imageUrls?: Array<string> | null;
+  imageUrls?: string[] | null;
   language: string;
   text?: string;
 };
@@ -41,8 +41,8 @@ export interface ChatMessageType {
   feature?: OptionEnum | null;
   text?: string | null;
   fileUrl?: string | null;
-  imageUrls?: Array<string> | null;
-  sources?: Array<ChatMessageSource> | null;
+  imageUrls?: string[] | null;
+  sources?: ChatMessageSource[] | null;
   createdAt: string;
 }
 

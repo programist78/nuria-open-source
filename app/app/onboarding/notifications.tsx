@@ -1,7 +1,6 @@
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import Text from "@/components/Text";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Button from "@/components/Button";
 import { t } from "@/const/translations";
 import { ROUTES } from "@/const/routes";
@@ -14,7 +13,6 @@ import MascotHero from "@/components/onboarding/MascotHero";
 import { ONBOARDING_THEME } from "@/constants/onboardingTheme";
 
 export default function NotificationsScreen() {
-  const insets = useSafeAreaInsets();
   const nextStep = useOnboardingStore((state) => state.nextStep);
   const requestPermission = useNotificationStore(
     (state) => state.requestPermission
