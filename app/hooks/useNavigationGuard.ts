@@ -1,46 +1,35 @@
-import { useRef, useCallback } from "react";
+import { useCallback, useRef } from "react";
 
-export function useNavigationGuard<T extends (...args: any[]) => any>(
-  fn: T
-): T {
-  const isNavigatingRef = useRef(false);
-  const fnRef = useRef(fn);
+const NAVIGATION_COOLDOWN_MS = 500;
 
-  // Оновлюємо посилання на функцію при кожній зміні
-  fnRef.current = fn;
+export function useNavigationGuard<Args extends unknown[], Result>(
+  navigate: (...args: Args) => Result
+): (...args: Args) => Result | undefined {
+  const navigateRef = useRef(navigate);
+  const pending = useRef(false);
+  const cooldownUntil = useRef(0);
+  navigateRef.current = navigate;
 
-  return useCallback(
-    ((...args: Parameters<T>) => {
-      if (isNavigatingRef.current) {
-        return;
+  return useCallback((...args: Args) => {
+    if (pending.current || Date.now() < cooldownUntil.current) return;
+
+    pending.current = true;
+    const release = () => {
+      cooldownUntil.current = Date.now() + NAVIGATION_COOLDOWN_MS;
+      pending.current = false;
+    };
+
+    try {
+      const result = navigateRef.current(...args);
+      if (result instanceof Promise) {
+        void result.then(release, release);
+      } else {
+        release();
       }
-
-      isNavigatingRef.current = true;
-      try {
-        const result = fnRef.current(...args);
-
-        // Якщо функція повертає Promise, скидаємо прапорець після завершення
-        if (result instanceof Promise) {
-          result.finally(() => {
-            // Затримка для запобігання миттєвому повторному кліку
-            setTimeout(() => {
-              isNavigatingRef.current = false;
-            }, 500);
-          });
-        } else {
-          // Для синхронних функцій скидаємо прапорець через невелику затримку
-          setTimeout(() => {
-            isNavigatingRef.current = false;
-          }, 500);
-        }
-
-        return result;
-      } catch (error) {
-        // У разі помилки також скидаємо прапорець
-        isNavigatingRef.current = false;
-        throw error;
-      }
-    }) as T,
-    []
-  );
+      return result;
+    } catch (error) {
+      pending.current = false;
+      throw error;
+    }
+  }, []);
 }

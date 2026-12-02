@@ -42,18 +42,6 @@ export default function FloatingActionButton({
 
   return (
     <>
-      {/* <View style={styles.fabContainer}>
-        <EmojiFloating triggerShowIcons={triggerShowIcons} />
-
-        <Pressable
-          style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}
-          onPress={() => {
-            setModalVisible(true);
-          }}
-        >
-          <Plus size={28} color={Colors.white} strokeWidth={3} />
-        </Pressable>
-      </View> */}
 
       <Modal
         visible={modalVisible}
@@ -155,7 +143,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     // paddingRight: 24,
     paddingBottom: 140,
-    // paddingBottom: 182, // 56px (висота FAB) + 20px (bottom FAB) + 20px (відступ)
   },
   modalContent: {
     // position: "relative",

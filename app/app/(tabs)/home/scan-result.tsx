@@ -582,9 +582,6 @@ export default function ScanResultScreen() {
 
   const navigation = useNavigation();
   usePreventRemove(hasUnsavedChanges, ({ data }) => {
-    // if (fromNotification) {
-    //   return;
-    // }
 
     if (isExitingRef.current) {
       navigation.dispatch(data.action);

@@ -38,10 +38,7 @@ export const useRevenueCatStore = create<RevenueCatStore>()((set, get) => ({
   setIsInitialized: (isInitialized: boolean) => set({ isInitialized }),
   purchasePackage: async (packType, setIsLoading, back: any, onSuccess) => {
     const pack = get().packages.find((p) => p.identifier === PLAN[packType]);
-    // console.log('pack', pack)
-    // console.log('packages', get().packages)
 
-    // if (onSuccess) onSuccess()
 
     if (!pack) return;
 
@@ -61,7 +58,6 @@ export const useRevenueCatStore = create<RevenueCatStore>()((set, get) => ({
       }
 
       if (onSuccess) onSuccess();
-      // back()
     } catch (e: any) {
       if (!e.userCancelled) console.error(e);
     } finally {

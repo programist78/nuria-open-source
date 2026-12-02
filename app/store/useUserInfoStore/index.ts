@@ -1,55 +1,33 @@
-import {
-  GetUserInfoResponseType,
-  getUserInfoQuery,
-  UserInfoType,
-} from "@/api/getUserInfo";
-import { Dispatch, SetStateAction } from "react";
+import { getUserInfoQuery, type UserInfoType } from "@/api/getUserInfo";
+import type { Dispatch, SetStateAction } from "react";
 import { create } from "zustand";
 import { useRevenueCatStore } from "@/store/useRevenueCatStore";
 
 interface UseUserInfoStoreType {
   isLoading: boolean;
   userInfo: UserInfoType | null;
-  getUserInfo: (setIsLoading?: Dispatch<SetStateAction<boolean>>) => void;
+  getUserInfo: (setIsLoading?: Dispatch<SetStateAction<boolean>>) => Promise<void>;
 }
 
-export const useUserInfoStore = create<UseUserInfoStoreType>()((set, get) => ({
+export const useUserInfoStore = create<UseUserInfoStoreType>()((set) => ({
   isLoading: false,
   userInfo: null,
   getUserInfo: async (setIsLoading) => {
-    if (setIsLoading) setIsLoading(true);
-    toggleUserInfoLoading(true);
+    setIsLoading?.(true);
+    set({ isLoading: true });
 
     try {
-      const response = await getUserInfoQuery();
-      console.log(
-        "data from getUserInfoQuery",
-        JSON.stringify(response, null, 2)
-      );
+      const { data, error } = await getUserInfoQuery();
+      if (error) throw error;
 
-      if (!response) {
-        throw new Error("Failed to get user info");
-      }
-
-      const userInfo = response.data?.getUserInfo!;
-      setUserInfo(userInfo);
-
-      // Check if user has referralCode and set hasDiscount accordingly
-      const hasReferralCode = Boolean(userInfo?.referralCode);
-      const currentHasDiscount = useRevenueCatStore.getState().hasDiscount;
-
-      if (hasReferralCode !== currentHasDiscount) {
-        console.log(
-          `🎫 Setting hasDiscount to ${hasReferralCode} based on referralCode:`,
-          userInfo?.referralCode
-        );
-        useRevenueCatStore.getState().setHasDiscount(hasReferralCode);
-      }
+      const userInfo = data?.getUserInfo ?? null;
+      set({ userInfo });
+      useRevenueCatStore.getState().setHasDiscount(Boolean(userInfo?.referralCode));
     } catch (error) {
       console.error("Error getting user info:", error);
     } finally {
-      toggleUserInfoLoading(false);
-      if (setIsLoading) setIsLoading(false);
+      set({ isLoading: false });
+      setIsLoading?.(false);
     }
   },
 }));

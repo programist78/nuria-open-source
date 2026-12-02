@@ -16,7 +16,6 @@ export const [OnboardingProvider, useOnboarding] = createContextHook(() => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    // loadData();
   }, []);
 
   const loadData = async () => {

@@ -20,7 +20,6 @@ import { ROUTES } from "@/const/routes";
 import Icon from "@/components/Icon";
 import { t } from "@/const/translations";
 import { DailyRecommendationsType } from "@/api/getAppropriateDailyRecommendations";
-import MascotHero from "@/components/onboarding/MascotHero";
 import { ONBOARDING_THEME } from "@/constants/onboardingTheme";
 
 export default function CongratulationsScreen() {
@@ -131,10 +130,6 @@ export default function CongratulationsScreen() {
 
       setRecommendations(finalData);
 
-      // setRecommendations({
-      //   ...recommendations,
-      //   ...updatedPlan,
-      // });
     }
 
     setEditingMacro(null);
@@ -165,10 +160,6 @@ export default function CongratulationsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          {/* <MascotHero
-            variant="plan"
-            artworkSource={require("@/assets/images/congratulations.jpg")}
-          /> */}
           <Text style={styles.kicker}>{t("yourPlanIsReady")}</Text>
           <Text style={styles.title}>{t("congratulationsPlanReady")}</Text>
         </View>

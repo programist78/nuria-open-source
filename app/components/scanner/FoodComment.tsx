@@ -18,10 +18,6 @@ export default function FoodComment({ handleSave }: Props) {
 
   const [comment, setComment] = useState<string>("");
 
-  // const handleSkip = () => {
-  //   Keyboard.dismiss();
-  //   toggleShowFoodComment(false);
-  // };
 
   const handleSubmitComment = async () => {
     Keyboard.dismiss();

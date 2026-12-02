@@ -1,7 +1,7 @@
+import type { Server as HttpServer } from 'node:http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import { EVENT_NAMES } from '../../constants/socketIO/eventNames';
 import { socketContext } from './socketContext';
-import WebSocket from 'ws';
 import { config } from '../../constants/config/env';
 import authService from '../../services/AuthService';
 import {
@@ -17,7 +17,7 @@ import notificationsManager from '../../managers/tg/notifications/NotificationsM
 import { NotificationType } from '../../generated/graphql';
 import { userService } from '../../services';
 
-export const setupSocketIOServer = (httpServer: any): void => {
+export const setupSocketIOServer = (httpServer: HttpServer): void => {
     try {
         const io = new SocketIOServer(httpServer, {
             cors: {

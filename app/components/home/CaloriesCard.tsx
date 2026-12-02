@@ -37,16 +37,11 @@ export default function CaloriesCard({
         end={{ x: 1, y: 0.5 }}
         style={styles.caloriesCard}
       >
-        {/* <View style={styles.cardGlow} /> */}
 
         <View style={styles.caloriesLeft}>
           <Text style={styles.caloriesNumber}>{caloriesLeft}</Text>
           <Text style={styles.caloriesLabel}>{t("caloriesLeft")}</Text>
 
-          {/* <View style={styles.goalChip}>
-            <Text style={styles.goalChipLabel}>{t("caloriesGoal")}</Text>
-            <Text style={styles.goalChipValue}>{Math.round(caloriesGoal)}</Text>
-          </View> */}
         </View>
 
         <View style={styles.caloriesProgress}>

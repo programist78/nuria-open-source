@@ -116,16 +116,6 @@ export default function PaywallScreen() {
   const handleClose = async () => {
     // If user came from home screen, logout and redirect to get-started
     router.push(`/onboarding/one-time-offer?from=${from}`);
-    // if (from === "home") {
-    //   await logout();
-    //   router.push(ROUTES.getStarted as any);
-    // } else if (from === "sign-in") {
-    //   await logout();
-    //   router.push(ROUTES.signIn);
-    // } else {
-    //   // Otherwise, navigate to congratulations (onboarding flow)
-    //   router.push(ROUTES.onboardingOneTimeOffer);
-    // }
   };
 
 
@@ -295,14 +285,6 @@ export default function PaywallScreen() {
       >
         <View style={styles.pricingContainer}>
           {/* Main Price - Most Prominent */}
-          {/* <View style={styles.mainPriceContainer}>
-            <Text style={styles.mainPriceAmount}>
-              {selectedPlan === "yearly" ? yearlyPrice : monthlyPrice}
-            </Text>
-            <Text style={styles.mainPricePeriod}>
-              /{selectedPlan === "yearly" ? t("year") : t("month")}
-            </Text>
-          </View> */}
 
           <View style={styles.trialInfoContainer}>
             <Ionicons

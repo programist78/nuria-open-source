@@ -1,5 +1,4 @@
 import { View, StyleSheet, Pressable } from "react-native";
-import { Edit2 } from "lucide-react-native";
 import Text from "@/components/Text";
 import Colors from "@/constants/colors";
 
@@ -23,12 +22,7 @@ export default function FoodTitleSection({
       <View style={styles.titleRow}>
         <Pressable style={styles.foodNameContainer} onPress={onEditFoodName}>
           <Text style={styles.foodName}>{foodName}</Text>
-          {/* <Edit2 size={20} color={Colors.text} strokeWidth={2.5} style={styles.editIcon} /> */}
         </Pressable>
-        {/* <Pressable style={styles.servingsButton} onPress={onEditServings}>
-          <Text style={styles.servingsText}>{servings}</Text>
-          <Edit2 size={16} color={Colors.text} strokeWidth={2.5} />
-        </Pressable> */}
       </View>
       {timestamp && <Text style={styles.timestamp}>{timestamp}</Text>}
     </View>

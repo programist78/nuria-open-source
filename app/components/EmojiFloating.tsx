@@ -1,5 +1,4 @@
 import { Animated, StyleSheet, View } from "react-native";
-import Text from "./Text";
 import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import Burger from "@/assets/images/emojis/Hamburger.svg";
 import Broccoli from "@/assets/images/emojis/Broccoli.svg";
@@ -11,7 +10,6 @@ type Props = {
 
 export default function EmojiFloating({ triggerShowIcons = 0 }: Props) {
   const [iconsVisible, setIconsVisible] = useState(false);
-  // const hasShownIconsRef = useRef(false);
   const lastTriggerRef = useRef(0);
 
   // Animated values for each food icon (X and Y translations)
@@ -178,18 +176,12 @@ export default function EmojiFloating({ triggerShowIcons = 0 }: Props) {
     friesOpacity,
   ]);
 
-  const handleFabPress = () => {
-    setIconsVisible(true);
-  };
-
   // Auto-show icons only once when triggerShowIcons changes from 0 to > 0
   useEffect(() => {
     if (triggerShowIcons > 0 && lastTriggerRef.current === 0) {
       lastTriggerRef.current = triggerShowIcons;
 
-      // setTimeout(() => {
       setIconsVisible(true);
-      // }, 100);
     }
   }, [triggerShowIcons]);
 

@@ -32,8 +32,6 @@ export default function SpinWheelScreen() {
     // Pointer is at top-right. To bring the gift (at 240°) to the pointer,
     // we need to rotate the wheel by 240° clockwise (positive direction).
     // Add multiple rotations for effect (3 full rotations + landing position)
-    const giftAngle = 240;
-    // const pointerOffset = 30; // Fine-tune if needed
     const targetRotation = 1260; // 3 * 360 + 240 + offset
 
     Animated.timing(spinValue, {
@@ -42,10 +40,7 @@ export default function SpinWheelScreen() {
       useNativeDriver: true,
     }).start(() => {
       setIsSpinning(false);
-      // Navigate to one-time offer after a short delay
-      // setTimeout(() => {
-        router.push(ROUTES.onboardingOneTimeOffer);
-      // }, 500);
+      router.push(ROUTES.onboardingOneTimeOffer);
     });
   };
 

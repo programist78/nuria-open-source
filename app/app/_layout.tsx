@@ -22,18 +22,12 @@ import {
 } from "@/services/tiktok";
 import { initializeAppsFlyerSdk } from "@/services/appsflyer";
 
-// SplashScreen.preventAutoHideAsync();
-
 function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerBackTitle: t("back") }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="get-started" options={{ headerShown: false }} />
       <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-      {/* <Stack.Screen
-        name="sign-in"
-        options={{ presentation: "modal", headerShown: false }}
-      /> */}
       <Stack.Screen
         name="onboarding"
         options={{ headerShown: false, animation: "fade" }}
@@ -48,7 +42,6 @@ const ProvidersTree = treeBuilder([
   [AuthProvider],
   [LocaleProvider],
   [ThemeProvider],
-  // [NotificationProvider],
   [GestureHandlerRootView, { style: { flex: 1 } }],
 ]);
 

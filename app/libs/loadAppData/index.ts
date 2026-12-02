@@ -16,8 +16,7 @@ import {
 import { Platform } from "react-native";
 import Purchases, { LOG_LEVEL } from "react-native-purchases";
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
-import { getUserInfoQuery } from "@/api/getUserInfo";
-import { setUserInfo } from "@/store/useUserInfoStore";
+import { useUserInfoStore } from "@/store/useUserInfoStore";
 
 // Helper to check if user has manual subscription
 const hasManualSubscription = () => {
@@ -36,37 +35,9 @@ const getUserByToken = async () => {
 
     await setUserToken(data.getUserByToken.token);
     setUserData(data.getUserByToken.user);
-  } catch (error) {
+  } catch {
     await setUserToken(null);
     setUserData(null);
-  }
-};
-
-const getUserInfo = async () => {
-  try {
-    const { data, error } = await getUserInfoQuery();
-
-    if (error || !data) {
-      console.log("❌ getUserInfo() - GraphQL errors:", error);
-      throw new Error(`GraphQL errors: ${error}`);
-    }
-
-    const userInfo = data.getUserInfo;
-    setUserInfo(userInfo);
-
-    // Check if user has referralCode and set hasDiscount accordingly
-    const hasReferralCode = Boolean(userInfo?.referralCode);
-    const currentHasDiscount = useRevenueCatStore.getState().hasDiscount;
-
-    if (hasReferralCode !== currentHasDiscount) {
-      console.log(
-        `🎫 Setting hasDiscount to ${hasReferralCode} based on referralCode:`,
-        userInfo?.referralCode
-      );
-      useRevenueCatStore.getState().setHasDiscount(hasReferralCode);
-    }
-  } catch (error) {
-    console.error(error);
   }
 };
 
@@ -85,7 +56,10 @@ const initRevenueCat = async () => {
       android: process.env.EXPO_PUBLIC_REVENUE_GOOGLE_API_KEY,
       ios: process.env.EXPO_PUBLIC_REVENUE_APPLE_API_KEY,
     });
-    if (!apiKey?.trim()) return;
+    if (!apiKey?.trim()) {
+      if (hasManualSubscription()) setSubscriptions(["Pro"]);
+      return;
+    }
 
     Purchases.configure({ apiKey });
     Purchases.setLogLevel(LOG_LEVEL.DEBUG);
@@ -153,9 +127,10 @@ const initRevenueCat = async () => {
       if (offerings.current) setPackages(offerings.current.availablePackages);
     }, 0);
 
+  } catch (error) {
+    console.warn("Could not initialize RevenueCat", error);
+  } finally {
     useRevenueCatStore.setState({ isInitialized: true });
-  } catch (error: any) {
-    console.error(error);
   }
 };
 
@@ -172,7 +147,9 @@ const loadAppData = async () => {
 
   try {
     await getUserByToken();
-    if (useUserStore.getState().user) await getUserInfo();
+    if (useUserStore.getState().user) {
+      await useUserInfoStore.getState().getUserInfo();
+    }
     await initLocale();
     await initRevenueCat();
     await initGoogleSignIn();

@@ -135,7 +135,6 @@ export default function ProgressScreen() {
         input: { weightKg },
       });
 
-      // Alert.alert(t("success"), t("weightUpdatedSuccessfully"));
       setShowWeightModal(false);
       loadData();
 

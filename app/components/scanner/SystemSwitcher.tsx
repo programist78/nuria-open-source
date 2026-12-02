@@ -61,7 +61,6 @@ export default function SystemSwitcher({
 
   return (
     <View style={styles.container} onLayout={onLayout}>
-      {/* Фон активной кнопки */}
       {layout.width > 0 && (
         <Animated.View
           style={[

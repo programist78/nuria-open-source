@@ -1,75 +1,49 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "expo-router";
 import * as Linking from "expo-linking";
-import { useUserStore } from "@/store/useUserStore";
 import { useRevenueCatStore } from "@/store/useRevenueCatStore";
+import { useUserStore } from "@/store/useUserStore";
 
 export const useDeepLinks = () => {
   const router = useRouter();
-  const user = useUserStore((state) => state.user);
+  const isSignedIn = useUserStore((state) => Boolean(state.user));
   const isLoading = useUserStore((state) => state.isLoading);
-  const isRevenueCatInitialized = useRevenueCatStore(
-    (state) => state.isInitialized
-  );
-
-  const handleDeepLink = useCallback(
-    (url: string) => {
-      console.log("🔗 Deep link received:", url);
-
-      // Проверяем, что пользователь авторизован и RevenueCat инициализирован
-      if (!user || !isRevenueCatInitialized || isLoading) {
-        console.log("⏳ Waiting for user/auth initialization...");
-        return;
-      }
-
-      try {
-        const parsedURL = Linking.parse(url);
-        const { path, queryParams } = parsedURL;
-
-        console.log("📱 Parsed deep link:", { path, queryParams });
-
-        // Обработка различных deep links
-        switch (path) {
-          case "scanner":
-            // Открываем сканер
-            const mode = queryParams?.mode as string | undefined;
-            // Всегда передаем параметр mode для правильного обновления режима
-            router.push({
-              pathname: "/(tabs)/scanner",
-              params: { mode: mode === "barcode" ? "barcode" : "scan" },
-            });
-            break;
-
-          default:
-            console.log("❓ Unknown deep link path:", path);
-        }
-      } catch (error) {
-        console.error("❌ Error handling deep link:", error);
-      }
-    },
-    [user, isRevenueCatInitialized, router, isLoading]
-  );
+  const isRevenueCatInitialized = useRevenueCatStore((state) => state.isInitialized);
+  const canNavigate = isSignedIn && !isLoading && isRevenueCatInitialized;
+  const handledInitialUrl = useRef(false);
 
   useEffect(() => {
-    if (!user || isLoading || !isRevenueCatInitialized) return;
+    if (!canNavigate) return;
 
-    // Обработка deep links при открытии приложения
-    const handleInitialURL = async () => {
-      const initialURL = await Linking.getInitialURL();
-      if (initialURL) {
-        handleDeepLink(initialURL);
+    let active = true;
+    const handleUrl = (url: string) => {
+      try {
+        const { path, queryParams } = Linking.parse(url);
+        if (path !== "scanner") return;
+
+        router.push({
+          pathname: "/(tabs)/scanner",
+          params: { mode: queryParams?.mode === "barcode" ? "barcode" : "scan" },
+        });
+      } catch (error) {
+        console.warn("Could not open scanner link", error);
       }
     };
 
-    // Обработка deep links когда приложение уже открыто
-    const subscription = Linking.addEventListener("url", (event) => {
-      handleDeepLink(event.url);
-    });
-
-    handleInitialURL();
+    const subscription = Linking.addEventListener("url", ({ url }) => handleUrl(url));
+    if (!handledInitialUrl.current) {
+      void Linking.getInitialURL().then((url) => {
+        if (!active) return;
+        handledInitialUrl.current = true;
+        if (url) handleUrl(url);
+      }).catch((error: unknown) => {
+        if (active) console.warn("Could not read the initial app link", error);
+      });
+    }
 
     return () => {
+      active = false;
       subscription.remove();
     };
-  }, [handleDeepLink, user, isLoading, isRevenueCatInitialized]);
+  }, [canNavigate, router]);
 };

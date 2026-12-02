@@ -29,7 +29,6 @@ export default function MacroCard({
     <Pressable
       style={[
         styles.macroCard,
-        // shadowBoxStyle(0, 8, 22, 0.09, "20, 180, 127"),
       ]}
       onPress={onPress}
     >

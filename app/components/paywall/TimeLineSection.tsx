@@ -83,9 +83,6 @@ export default function TimeLineSection({
                 {t("day3")}{" "}
                 {selectedPlan === "yearly" ? t("yearly") : t("monthly")}
               </Text>
-              {/* <View style={styles.trialBadge}>
-                <Text style={styles.trialBadgeText}>{t("withTrial")}</Text>
-              </View> */}
             </View>
             <Text style={styles.timelineSubtitle}>
               {t("subcStarts")} {getSubscriptionStartDate()}.{" "}

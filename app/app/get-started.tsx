@@ -75,7 +75,6 @@ export default function GetStartedScreen() {
 
         <View style={styles.content}>
           <View style={styles.copyBlock}>
-            {/* <Text style={styles.eyebrow}>{t("getStartedEyebrow")}</Text> */}
             <Text style={styles.title}>{t("getStartedTitle")}</Text>
             <Text style={styles.tagline}>{t("getStartedSubtitle")}</Text>
           </View>
@@ -147,21 +146,6 @@ export default function GetStartedScreen() {
     </View>
   );
 }
-
-// Ensure initial state reflects saved locale for correct picker highlighting
-// useEffect(() => {
-//   (async () => {
-//     try {
-//       const saved = await localeService.get();
-//       const code = saved || "en";
-//       i18n.locale = code;
-//       setSelectedLanguage(code);
-//     } catch (e) {
-//       i18n.locale = "en";
-//       setSelectedLanguage("en");
-//     }
-//   })();
-// }, []);
 
 const styles = StyleSheet.create({
   container: {

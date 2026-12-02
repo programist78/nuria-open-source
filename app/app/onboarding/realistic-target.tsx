@@ -58,10 +58,6 @@ export default function RealisticTargetScreen() {
 
         <Text style={styles.subtitle}>{t("realisticTargetStats")}</Text>
 
-        {/* <View style={styles.factCard}>
-          <Text style={styles.factTitle}>{t("realisticFactTitle")}</Text>
-          <Text style={styles.factText}>{t("realisticFactText")}</Text>
-        </View> */}
       </View>
     </OnboardingLayout>
   );

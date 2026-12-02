@@ -22,7 +22,6 @@ import {
 } from "@/store/useRevenueCatStore";
 import { useState, useEffect } from "react";
 import * as AppleAuthentication from "expo-apple-authentication";
-import * as WebBrowser from "expo-web-browser";
 import { saveUserInfoMutation } from "@/api/saveUserInfo";
 import { mapOnboardingDataToUserInfo } from "@/utils/onboardingMapper";
 import { ROUTES } from "@/const/routes";
@@ -35,7 +34,6 @@ import {
 import Icon from "@/components/Icon";
 import { t } from "@/const/translations";
 import Purchases from "react-native-purchases";
-import { AuthMethod } from "@/api/authThrowThirdParty";
 import { useNotificationStore } from "@/store/useNotificationStore";
 import { handleSignUp } from "@/utils/authHelpers";
 import { changeUserInfoMutation } from "@/api/changeUserInfo";
@@ -163,7 +161,6 @@ export default function SaveProgressScreen() {
         const pushToken = await getPushToken();
 
         if (pushToken) {
-          // Отправляем данные на бэкенд
           await changeNotification({
             token: pushToken,
             isActive: true,
@@ -294,7 +291,6 @@ export default function SaveProgressScreen() {
           style={styles.mascot}
           resizeMode="contain"
         />
-        {/* <Text style={styles.mascot}>🐼</Text> */}
         <Text style={styles.title}>{t("saveYourProgress")}</Text>
         <Text style={styles.subtitle}>{t("signInToSave")}</Text>
 

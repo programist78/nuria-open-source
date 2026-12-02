@@ -39,15 +39,6 @@ export default function Tooltip({
     if (visible) {
       opacity.value = withTiming(1, { duration: 200 });
       scale.value = withTiming(1, { duration: 200 });
-
-      // Auto-dismiss after 3 seconds if no manual dismiss
-      // const timer = setTimeout(() => {
-      //   if (onDismiss) {
-      //     onDismiss();
-      //   }
-      // }, 3000);
-
-      // return () => clearTimeout(timer);
     } else {
       opacity.value = withTiming(0, { duration: 150 });
       scale.value = withTiming(0.8, { duration: 150 });

@@ -64,7 +64,7 @@ Rebuild the development client after changing native app identifiers or OAuth co
 - Run `bun run typecheck` from `app/` for the TypeScript check.
 - Run `bunx expo export --platform ios` from `app/` to verify Metro and the bundled assets.
 
-The app's screens are in `app/app/`. The backend entry point is `server/src/server.ts`, with its schema under `server/src/typeDefs/`. See the [recommendation algorithm](server/docs/DAILY_RECOMMENDATIONS_ALGORITHM.md) for the calculation details.
+The app's screens are in `app/app/`. The backend entry point is `server/src/server.ts`, with its schema under `server/src/typeDefs/`. The recommendation calculation lives in `server/src/utils/dailyRecommendations/getAppropriateDailyRecommendations.ts`.
 
 ## License
 

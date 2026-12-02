@@ -10,7 +10,6 @@ import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 
 export default function GoalScreen() {
   const data = useOnboardingStore((state) => state.data);
-  const progress = useOnboardingStore((state) => state.progress);
   const updateData = useOnboardingStore((state) => state.updateData);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 
@@ -21,18 +20,14 @@ export default function GoalScreen() {
   const handleContinue = useNavigationGuard(() => {
     nextStep();
 
-    // if (data.goal === "lose" || data.goal === "gain") {
-      router.push("/onboarding/goal-encouragement" as any);
-    // } else {
-    //   router.push("/onboarding/maintain-priority" as any);
-    // }
+    router.push("/onboarding/goal-encouragement");
   });
 
   return (
     <OnboardingLayout
       title={t("whatIsYourGoal")}
       subtitle={t("thisWillBeUsedToCalibrate")}
-      // progress={progress}
+
       footer={
         <Button
           title={t("continue")}

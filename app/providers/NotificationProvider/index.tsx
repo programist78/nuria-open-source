@@ -1,85 +1,36 @@
-import { type FC, useEffect } from "react";
+import { useEffect } from "react";
 import * as Notifications from "expo-notifications";
-import {
-  NotificationData,
-  useNotificationStore,
-} from "@/store/useNotificationStore";
 import defineNotifications from "@/libs/notifications";
+import { type NotificationData, useNotificationStore } from "@/store/useNotificationStore";
 
-const NotificationProvider: FC = () => {
-  const pushToken = useNotificationStore((state) => state.pushToken);
-  const setPushToken = useNotificationStore.setState;
-  const setNotification = useNotificationStore.setState;
-  const setError = useNotificationStore.setState;
-  const getPushToken = useNotificationStore((state) => state.getPushToken);
-  const setLastNotificationData = useNotificationStore(
-    (state) => state.setLastNotificationData
-  );
-
+export default function NotificationProvider() {
   useEffect(() => {
-    getPushToken().then((token) => setPushToken({ pushToken: token }));
+    let mounted = true;
+    const { getPushToken, setLastNotificationData } = useNotificationStore.getState();
+    const saveResponse = (response: Notifications.NotificationResponse) => {
+      setLastNotificationData(response.notification.request.content.data as NotificationData);
+    };
+
     defineNotifications();
+    void getPushToken().then((token) => {
+      if (mounted) useNotificationStore.setState({ pushToken: token || null });
+    });
 
-    // Handle notification that opened the app from closed state
-    const response = Notifications.getLastNotificationResponse();
-    if (response !== null) {
-      const data = response.notification.request.content.data;
-      setLastNotificationData(data as NotificationData);
+    const initialResponse = Notifications.getLastNotificationResponse();
+    if (initialResponse) saveResponse(initialResponse);
 
-      console.log(
-        "🔔 Initial Notification Response (app opened from closed state): ",
-        JSON.stringify(response, null, 2)
-      );
-    }
-
-    const notificationListener = Notifications.addNotificationReceivedListener(
-      (notification) => {
-        console.log("🔔 Notification Received: ", notification);
-        useNotificationStore.setState({ notification });
-      }
-    );
-
-    const responseListener =
-      Notifications.addNotificationResponseReceivedListener((response) => {
-        const message = JSON.stringify(
-          response.notification.request.content.data,
-          null,
-          2
-        );
-
-        const data = response.notification.request.content.data;
-        setLastNotificationData(data as NotificationData);
-
-        console.log(
-          "🔔 Notification Response: ",
-          JSON.stringify(response, null, 2),
-          message
-        );
-      });
+    const notificationListener = Notifications.addNotificationReceivedListener((notification) => {
+      useNotificationStore.setState({ notification });
+    });
+    const responseListener = Notifications.addNotificationResponseReceivedListener(saveResponse);
 
     return () => {
+      mounted = false;
       notificationListener.remove();
       responseListener.remove();
-
-      setPushToken({ pushToken: null });
-      setNotification({ notification: null });
-      setError({ error: null });
+      useNotificationStore.setState({ pushToken: null, notification: null, error: null });
     };
   }, []);
 
-  useEffect(() => {
-    if (!pushToken) return;
-
-    // changeUserSettingsMutation({
-    //   input: {
-    //     notifications: {
-    //       token: pushToken,
-    //     },
-    //   },
-    // })
-  }, [pushToken]);
-
   return null;
-};
-
-export default NotificationProvider;
+}

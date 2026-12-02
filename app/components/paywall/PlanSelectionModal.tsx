@@ -99,7 +99,6 @@ export default function PlanSelectionModal({
 
             <Pressable
               onPress={() => {
-                // setSelectedPlan(selectedPlan);
                 setIsPlansModalVisible(false);
                 handleContinue();
               }}

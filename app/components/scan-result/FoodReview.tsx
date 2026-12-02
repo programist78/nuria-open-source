@@ -80,7 +80,6 @@ export default function FoodReview({ review, type, id }: FoodReviewProps) {
     }
   }, [review?.stars]);
 
-  // if (!showReview) return null;
 
   return (
     <>

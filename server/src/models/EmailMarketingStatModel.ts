@@ -36,7 +36,6 @@ const emailMarketingStatSchema: Schema = new Schema<IEmailMarketingStat>(
     }
 );
 
-// Index для швидкого пошуку за датою
 emailMarketingStatSchema.index({ sentAt: -1 });
 emailMarketingStatSchema.index({ userId: 1, sentAt: -1 });
 

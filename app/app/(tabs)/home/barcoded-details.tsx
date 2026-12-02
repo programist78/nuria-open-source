@@ -535,10 +535,6 @@ export default function BarcodedDetailsScreen() {
       return;
     }
 
-    // if (fromNotification && !hasUnsavedChanges) {
-    //   navigation.dispatch(data.action);
-    //   return;
-    // }
 
     Alert.alert(t("unsavedChangesTitle"), "", [
       {

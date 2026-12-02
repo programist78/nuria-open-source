@@ -22,7 +22,6 @@ type MarkdownNode = {
   listItems?: string[];
 };
 
-// Парсинг markdown текста
 export const parseMarkdown = (text: string): MarkdownNode[] => {
   if (!text) return [];
 
@@ -33,7 +32,6 @@ export const parseMarkdown = (text: string): MarkdownNode[] => {
   while (i < lines.length) {
     const line = lines[i].trim();
 
-    // Заголовок уровня 1
     if (line.startsWith("# ") && !line.startsWith("## ")) {
       nodes.push({
         type: "header1",
@@ -43,7 +41,6 @@ export const parseMarkdown = (text: string): MarkdownNode[] => {
       continue;
     }
 
-    // Заголовок уровня 2
     if (line.startsWith("## ") && !line.startsWith("### ")) {
       nodes.push({
         type: "header2",
@@ -53,7 +50,6 @@ export const parseMarkdown = (text: string): MarkdownNode[] => {
       continue;
     }
 
-    // Заголовок уровня 3
     if (line.startsWith("### ")) {
       nodes.push({
         type: "header3",
@@ -63,7 +59,6 @@ export const parseMarkdown = (text: string): MarkdownNode[] => {
       continue;
     }
 
-    // Таблица
     if (
       line.includes("|") &&
       line.split("|").filter((c) => c.trim()).length > 1
@@ -71,14 +66,12 @@ export const parseMarkdown = (text: string): MarkdownNode[] => {
       const tableRows: string[][] = [];
       let j = i;
 
-      // Собираем строки таблицы
       while (j < lines.length && lines[j].includes("|")) {
         const row = lines[j]
           .split("|")
           .map((cell) => cell.trim())
           .filter((cell) => cell.length > 0);
         if (row.length > 0 && !row.every((cell) => cell.match(/^[-:]+$/))) {
-          // Пропускаем разделитель таблицы
           tableRows.push(row);
         }
         j++;
@@ -94,7 +87,6 @@ export const parseMarkdown = (text: string): MarkdownNode[] => {
       }
     }
 
-    // Нумерованный список
     if (line.match(/^\d+\.\s/)) {
       const listItems: string[] = [];
       let j = i;
@@ -114,7 +106,6 @@ export const parseMarkdown = (text: string): MarkdownNode[] => {
       }
     }
 
-    // Bullet список
     if (line.startsWith("- ")) {
       const listItems: string[] = [];
       let j = i;
@@ -134,7 +125,6 @@ export const parseMarkdown = (text: string): MarkdownNode[] => {
       }
     }
 
-    // Обычный текст
     if (line.length > 0) {
       nodes.push({
         type: "text",
@@ -152,7 +142,6 @@ export const parseMarkdown = (text: string): MarkdownNode[] => {
   return nodes;
 };
 
-// Парсинг inline форматирования (bold, italic)
 const parseInlineFormatting = (
   text: string,
   keyPrefix: string = "",
@@ -165,23 +154,18 @@ const parseInlineFormatting = (
   const textLength = text.length;
 
   while (currentIndex < textLength) {
-    // Сначала ищем **bold** (имеет приоритет над *italic*)
     const boldStart = text.indexOf("**", currentIndex);
 
     if (boldStart !== -1) {
-      // Ищем закрывающий **
       const boldEnd = text.indexOf("**", boldStart + 2);
 
       if (boldEnd !== -1) {
-        // Нашли полный bold блок **text**
-        // Добавляем текст до bold
         if (boldStart > currentIndex) {
           const beforeText = text.substring(currentIndex, boldStart);
           parts.push(
             ...parseInlineFormatting(beforeText, keyPrefix, keyCounterRef)
           );
         }
-        // Добавляем bold текст (без **)
         const boldText = text.substring(boldStart + 2, boldEnd);
         const boldKey = `${keyPrefix}bold-${keyCounterRef.current++}`;
         parts.push(
@@ -189,19 +173,15 @@ const parseInlineFormatting = (
             {parseInlineFormatting(boldText, keyPrefix, keyCounterRef)}
           </Text>
         );
-        // Перемещаемся после закрывающего **
         currentIndex = boldEnd + 2;
         continue;
       } else {
-        // Не нашли закрывающий **, пропускаем этот ** и продолжаем поиск
-        // Добавляем текст до ** как обычный текст
         if (boldStart > currentIndex) {
           const beforeText = text.substring(currentIndex, boldStart);
           parts.push(
             ...parseInlineFormatting(beforeText, keyPrefix, keyCounterRef)
           );
         }
-        // Добавляем ** как обычный текст (невалидный markdown)
         const textKey = `${keyPrefix}text-${keyCounterRef.current++}`;
         parts.push(<Text key={textKey}>**</Text>);
         currentIndex = boldStart + 2;
@@ -209,59 +189,47 @@ const parseInlineFormatting = (
       }
     }
 
-    // Ищем *italic* (только одиночные *, не часть **)
     let italicStart = -1;
 
-    // Ищем первый одиночный * (не часть **)
     for (let i = currentIndex; i < textLength; i++) {
       if (text[i] === "*") {
-        // Проверяем, что это не начало **
         const isStartOfBold = i + 1 < textLength && text[i + 1] === "*";
-        // Проверяем, что это не конец **
         const isEndOfBold = i > 0 && text[i - 1] === "*";
 
         if (!isStartOfBold && !isEndOfBold) {
           italicStart = i;
           break;
         }
-        // Если это **, пропускаем оба символа
         if (isStartOfBold) {
-          i++; // Пропускаем второй *
+          i++;
         }
       }
     }
 
     if (italicStart !== -1) {
-      // Ищем закрывающий одиночный *
       let italicEnd = -1;
       for (let i = italicStart + 1; i < textLength; i++) {
         if (text[i] === "*") {
-          // Проверяем, что это не начало **
           const isStartOfBold = i + 1 < textLength && text[i + 1] === "*";
-          // Проверяем, что это не конец **
           const isEndOfBold = i > 0 && text[i - 1] === "*";
 
           if (!isStartOfBold && !isEndOfBold) {
             italicEnd = i;
             break;
           }
-          // Если это **, пропускаем оба символа
           if (isStartOfBold) {
-            i++; // Пропускаем второй *
+            i++;
           }
         }
       }
 
       if (italicEnd !== -1) {
-        // Нашли полный italic блок *text*
-        // Добавляем текст до italic
         if (italicStart > currentIndex) {
           const beforeText = text.substring(currentIndex, italicStart);
           parts.push(
             ...parseInlineFormatting(beforeText, keyPrefix, keyCounterRef)
           );
         }
-        // Добавляем italic текст (без *)
         const italicText = text.substring(italicStart + 1, italicEnd);
         const italicKey = `${keyPrefix}italic-${keyCounterRef.current++}`;
         parts.push(
@@ -269,19 +237,15 @@ const parseInlineFormatting = (
             {parseInlineFormatting(italicText, keyPrefix, keyCounterRef)}
           </Text>
         );
-        // Перемещаемся после закрывающего *
         currentIndex = italicEnd + 1;
         continue;
       } else {
-        // Не нашли закрывающий *, пропускаем этот * и продолжаем поиск
-        // Добавляем текст до * как обычный текст
         if (italicStart > currentIndex) {
           const beforeText = text.substring(currentIndex, italicStart);
           parts.push(
             ...parseInlineFormatting(beforeText, keyPrefix, keyCounterRef)
           );
         }
-        // Добавляем * как обычный текст (невалидный markdown)
         const textKey = `${keyPrefix}text-${keyCounterRef.current++}`;
         parts.push(<Text key={textKey}>*</Text>);
         currentIndex = italicStart + 1;
@@ -289,7 +253,6 @@ const parseInlineFormatting = (
       }
     }
 
-    // Если не нашли ни bold, ни italic, добавляем остаток как обычный текст
     const remainingText = text.substring(currentIndex);
     if (remainingText.length > 0) {
       const textKey = `${keyPrefix}text-${keyCounterRef.current++}`;
@@ -307,12 +270,10 @@ const parseInlineFormatting = (
       ];
 };
 
-// Функція для отримання flex значень колонок на основі типу функції
 const getColumnFlexValues = (
   feature: OptionEnum | null | undefined,
   columnCount: number
 ): number[] => {
-  // Якщо таблиця має 3 колонки і це відповідний тип функції
   if (columnCount === 3) {
     if (feature === OptionEnum.CHOOSE_BEST_PRODUCTS) {
       // 40%, 40%, 20% = flex: 2, flex: 2, flex: 1
@@ -323,11 +284,9 @@ const getColumnFlexValues = (
       return [2, 1, 2];
     }
   }
-  // За замовчуванням - рівні ширини
   return new Array(columnCount).fill(1);
 };
 
-// Рендеринг markdown узлов
 export const renderMarkdown = (
   nodes: MarkdownNode[],
   baseStyle: any,
@@ -481,8 +440,6 @@ export const renderMarkdown = (
         element = null;
     }
 
-    // Добавляем перенос строки после элемента, если следующий элемент не является lineBreak
-    // Відстань між абзацами контролюється тут - додавання "\n" після кожного елемента
     if (
       element &&
       index < nodes.length - 1 &&
@@ -496,7 +453,6 @@ export const renderMarkdown = (
 };
 
 const styles = StyleSheet.create({
-  // Заголовки
   header1: {
     fontSize: 20,
     fontWeight: "700",
@@ -511,7 +467,6 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     color: "#1E1E1E",
   },
-  // Inline форматирование
   bold: {
     fontWeight: "700",
   },
@@ -519,7 +474,6 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
     color: "#14B47F",
   },
-  // Таблицы
   tableContainer: {
     marginVertical: 8,
     borderWidth: 1,
@@ -547,7 +501,6 @@ const styles = StyleSheet.create({
   tableHeaderText: {
     fontWeight: "600",
   },
-  // Списки
   listContainer: {
     marginVertical: 6,
   },

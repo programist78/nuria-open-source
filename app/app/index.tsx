@@ -23,7 +23,6 @@ export default () => {
     (state) => state.lastNotificationData
   );
   const redirectUrl = getInitialRedirectUrl({ userData: user, userInfo });
-  // const logout = useUserStore((state) => state.logout);
 
   // Check synchronously if app was opened via notification (before NotificationProvider sets lastNotificationData)
   const notificationResponse = Notifications.getLastNotificationResponse();
@@ -34,16 +33,6 @@ export default () => {
   // Check if lastNotificationData has actual data (not just empty object)
   const hasNotificationData = lastNotificationData?.notificationType != null;
   const hasNotification = hasNotificationResponse || hasNotificationData;
-
-  console.log("hasNotification", {
-    hasNotification,
-    hasNotificationResponse,
-    hasNotificationData,
-    notificationResponse:
-      notificationResponse?.notification?.request?.content?.data,
-    lastNotificationData,
-    user
-  });
 
   useEffect(() => {
     loadAppData();

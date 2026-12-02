@@ -34,10 +34,6 @@ export default function OnboardingLayout({
   const previousStep = useOnboardingStore((state) => state.previousStep);
   const totalSteps = useOnboardingStore((state) => state.totalSteps);
 
-  // console.log('steps', {
-  //   progress: progress.toFixed(2),
-  //   totalSteps
-  // })
 
   return (
     <View style={styles.container}>

@@ -36,7 +36,6 @@ const notificationMarketingStatSchema: Schema = new Schema<INotificationMarketin
     }
 );
 
-// Index для швидкого пошуку за датою
 notificationMarketingStatSchema.index({ sentAt: -1 });
 notificationMarketingStatSchema.index({ userId: 1, sentAt: -1 });
 

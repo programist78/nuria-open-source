@@ -7,7 +7,6 @@ export default function OnboardingLayout() {
       <Stack.Screen name="gender" />
       <Stack.Screen name="goal" />
       <Stack.Screen name="goal-encouragement" />
-      {/* <Stack.Screen name="maintain-priority" /> */}
       <Stack.Screen name="workouts" />
       <Stack.Screen name="long-term-results" />
       <Stack.Screen name="height-weight" />

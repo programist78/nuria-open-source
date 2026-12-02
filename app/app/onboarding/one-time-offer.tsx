@@ -71,8 +71,6 @@ export default function OneTimeOfferScreen() {
   console.log("from", from);
 
   const handleClose = async () => {
-    // When closing one-time offer, redirect to paywall
-    // router.push(ROUTES.onboardingPaywall);
 
     if (from === "home") {
       await logout();
@@ -87,9 +85,6 @@ export default function OneTimeOfferScreen() {
   };
 
   const handleStartFreeTrial = async () => {
-    //     const planType = selectedPlan === 'yearly'
-    //       ? (freeTrialEnabled ? 'ANNUAL_DISCOUNTED_TRIAL' : 'ANNUAL_OFFER')
-    //       : 'MONTHLY_TRIAL';
 
     await purchasePackage(
       "ANNUAL_OFFER" as keyof typeof PLAN,
@@ -171,19 +166,7 @@ export default function OneTimeOfferScreen() {
               <Text style={styles.oldPrice}>{oldPrice}</Text>
               <Text style={styles.newPrice}>{newPricePerYear}</Text>
             </View>
-{/* 
-            <View style={styles.microProofChip}>
-              <Text style={styles.microProofText}>{t("lessThanCoffee")}</Text>
-            </View> */}
 
-            {/* <View style={styles.benefitsRow}>
-              <View style={styles.benefitPill}>
-                <Text style={styles.benefitPillText}>{t("freeTrialEnabled")}</Text>
-              </View>
-              <View style={styles.benefitPill}>
-                <Text style={styles.benefitPillText}>{t("lowestPriceEver")}</Text>
-              </View>
-            </View> */}
           </LinearGradient>
         </View>
       </ScrollView>

@@ -1,22 +1,37 @@
-import Agenda from 'agenda';
-import statisticDefinitions from './statisticDefinitions';
-import notificationDefinitions from './notificationDefinitions';
-import notificationCampaignDefinitions from './notificationCampaignDefinitions';
-import notificationAnalyticsDefinitions from './notificationAnalyticsDefinitions';
-import emailCampaignDefinitions from './emailCampaignDefinitions';
+import type Agenda from 'agenda';
 import emailAnalyticsDefinitions from './emailAnalyticsDefinitions';
+import notificationAnalyticsDefinitions from './notificationAnalyticsDefinitions';
+import statisticDefinitions from './statisticDefinitions';
 
-const definitions = [
-    statisticDefinitions,
-    notificationDefinitions,
-    notificationCampaignDefinitions,
-    notificationAnalyticsDefinitions,
-    emailCampaignDefinitions,
-    emailAnalyticsDefinitions,
+// Deployed databases can still contain these jobs. Keep their handlers inert.
+const retiredCampaignJobs = [
+    'sendUpdateWeightReminders',
+    'sendLogFoodReminders',
+    'sendDailyNotificationsWithTimezone',
+    'sendWelcomeNotifications',
+    'sendSubscriptionDiscountReminders',
+    'sendFirstScanReminders',
+    'sendConsistencyTips',
+    'sendWeekCompleteNotifications',
+    'sendGentleNudges',
+    'sendGoalReminders',
+    'sendLastTouchNotifications',
+    'sendWelcomeEmails',
+    'sendFirstDayFollowupEmails',
+    'sendValueAndTipsEmails',
+    'sendProgressCheckEmails',
+    'sendWeeklySummaryEmails',
+    'sendGentleReminderEmails',
+    'sendGoalFocusedMotivationEmails',
+    'sendLastPersonalTouchEmails',
 ];
 
-const allDefinitions = (agenda: Agenda) => {
-    definitions.forEach((definition) => definition(agenda));
-};
+export default function defineJobs(agenda: Agenda): void {
+    statisticDefinitions(agenda);
+    notificationAnalyticsDefinitions(agenda);
+    emailAnalyticsDefinitions(agenda);
 
-export default allDefinitions;
+    for (const name of retiredCampaignJobs) {
+        agenda.define(name, async () => {});
+    }
+}

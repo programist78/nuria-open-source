@@ -11,10 +11,8 @@ import { t } from "@/const/translations";
 import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 
 export default function DietScreen() {
-  // const { data, updateData, progress } = useOnboarding();
 
   const data = useOnboardingStore((state) => state.data);
-  const progress = useOnboardingStore((state) => state.progress);
   const updateData = useOnboardingStore((state) => state.updateData);
   const nextStep = useOnboardingStore((state) => state.nextStep);
 
@@ -30,7 +28,7 @@ export default function DietScreen() {
   return (
     <OnboardingLayout
       title={t("doYouFollowSpecificDiet")}
-      // progress={progress}
+
       subtitle={t("thisWillBeUsedToCalibrate")}
       footer={
         <Button

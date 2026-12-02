@@ -21,7 +21,6 @@ export default function CaloriesCard({ calories, onPress }: CaloriesCardProps) {
         end={{ x: 1, y: 0.5 }}
         style={styles.caloriesCard}
       >
-        {/* <View style={styles.cardGlow} /> */}
 
         <View style={styles.caloriesContent}>
           <Text style={styles.caloriesValue}>{calories}</Text>

@@ -4,7 +4,6 @@ import CustomTabBar from "@/components/CustomTabBar";
 import { useCoachStore } from "@/store/useCoachStore";
 import FloatingActionButton from "@/components/FloatingActionButton";
 import { useHomeDataStore } from "@/store/useHomeDataStore";
-import PhotoInstructionsBottomSheet from "@/components/scanner/PhotoInstructionsBottomSheet";
 import RatingModal from "@/components/RatingModal";
 import Toast from "react-native-toast-message";
 import toastConfig from "@/config/toast";
@@ -98,7 +97,6 @@ export default function TabsLayout() {
         setModalVisible={setAddProductModal}
       />
 
-      {/* <PhotoInstructionsBottomSheet currentStep={0} totalSteps={4} /> */}
 
       <RatingModal />
 

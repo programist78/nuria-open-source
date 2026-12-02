@@ -6,8 +6,8 @@ export interface INotificationMarketingStat extends Document {
     userId: Types.ObjectId;
     notificationType: NotificationType; // WELCOME, SUBSCRIPTION_DISCOUNT, etc.
     sentAt: Date;
-    hasActiveTrial: boolean; // Чи був active trial на момент відправки
-    daysSinceRegistration: number; // Скільки днів з моменту реєстрації
+    hasActiveTrial: boolean;
+    daysSinceRegistration: number;
     createdAt: Date;
     updatedAt: Date;
 }

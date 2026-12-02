@@ -15,7 +15,6 @@ import {
   Image as ImageIcon,
   ScanLine,
   Maximize,
-  HelpCircle,
 } from "lucide-react-native";
 import Text from "@/components/Text";
 import Colors from "@/constants/colors";
@@ -48,6 +47,21 @@ enum ScanMode {
 export type SystemMode = "describe" | "photo";
 
 const { todayIndex } = getTodayIndex();
+
+
+type ScanPhoto = Pick<ImagePicker.ImagePickerAsset, "uri" | "exif">;
+
+async function uploadScanPhoto(photo: ScanPhoto): Promise<string> {
+  const rotation = getRotationFromExif(photo.exif?.Orientation ?? 0);
+  const actions = rotation ? [{ rotate: rotation }] : [];
+  const image = await ImageManipulator.manipulateAsync(photo.uri, actions, {
+    compress: 1,
+    format: ImageManipulator.SaveFormat.JPEG,
+  });
+  const result = await uploadFile(image);
+  if (!result?.url) throw new Error("Scan upload did not return an image URL");
+  return result.url;
+}
 
 export default function ScannerScreen() {
   const params = useLocalSearchParams();
@@ -89,454 +103,108 @@ export default function ScannerScreen() {
 
   useEffect(() => {
     if (!permission) {
-      requestPermission();
+      void requestPermission();
     }
-  }, [permission]);
+  }, [permission, requestPermission]);
 
   useEffect(() => {
     setScannedBarcode(null);
   }, [mode]);
 
+  const openPhotoComment = async (photo: ScanPhoto) => {
+    const imageUrl = await uploadScanPhoto(photo);
+    const createdAt = getSelectedDate(selectedDayIndex, todayIndex).toISOString();
+    setCapturedImage({ imageUrl, createdAt });
+    toggleShowFoodComment(true);
+  };
+
   const handleCaptureUpload = async () => {
-    if (cameraRef.current && !isCapturing) {
-      if (mode === "barcode" && !scannedBarcode) {
-        Alert.alert(
-          t("barcodeNotFound") || "Barcode not found",
-          t("pleasePointAtBarcode") ||
-            "Please point the camera at a barcode and wait for it to be detected",
-          [{ text: "OK" }]
-        );
-        return;
-      }
+    const camera = cameraRef.current;
+    if (!camera || isCapturing) return;
 
-      setIsCapturing(true);
-      try {
-        const photo = await cameraRef.current.takePictureAsync();
-        console.log("Photo taken:", photo);
-        setFlashEnabled(false);
+    if (mode === ScanMode.BARCODE && !scannedBarcode) {
+      Alert.alert(
+        t("barcodeNotFound") || "Barcode not found",
+        t("pleasePointAtBarcode") || "Point the camera at a barcode to scan it.",
+        [{ text: "OK" }]
+      );
+      return;
+    }
 
-        const rotation = photo.exif?.Orientation
-          ? getRotationFromExif(photo.exif.Orientation)
-          : 0;
-
-        const actions = [];
-        if (rotation !== 0) {
-          actions.push({ rotate: rotation });
-        }
-
-        const fixedPhoto = await ImageManipulator.manipulateAsync(
-          photo.uri,
-          actions,
-          { compress: 1, format: ImageManipulator.SaveFormat.JPEG }
-        );
-
-        const uploadResult = await uploadFile(fixedPhoto as any);
-        console.log("Upload result:", uploadResult);
-
-        const imageUrl = uploadResult?.url;
-
-        if (!imageUrl) {
-          console.error("No image URL returned from upload");
-          setIsCapturing(false);
-          return;
-        }
-
-        const dateKey = getSelectedDate(
-          selectedDayIndex,
-          todayIndex
-        ).toISOString();
-
-        setCapturedImage({ imageUrl, createdAt: dateKey });
-
-        toggleShowFoodComment(true);
-      } catch (error) {
-        console.error("Error taking photo or uploading:", error);
-        setIsCapturing(false);
-      }
+    setIsCapturing(true);
+    try {
+      const photo = await camera.takePictureAsync();
+      setFlashEnabled(false);
+      await openPhotoComment(photo);
+    } catch (error) {
+      console.error("Could not capture or upload the scan photo", error);
+      setIsCapturing(false);
     }
   };
 
   const handleSaveComment = async (userComment?: string) => {
     if (!capturedImage) return;
 
-    const { imageUrl, createdAt } = capturedImage;
+    try {
+      const token = await tokenService.get();
+      if (!token) return;
 
-    const token = await tokenService.get();
-    if (!token) {
-      console.error("No token available");
-      setIsCapturing(false);
-      return;
-    }
-
-    const language = getLanguageNameInEnglish(locale);
-
-    if (mode === "barcode" && scannedBarcode) {
-      const success = await emitWithRetry("createBarcodedFood", {
+      const { imageUrl, createdAt } = capturedImage;
+      const barcode = mode === ScanMode.BARCODE ? scannedBarcode : null;
+      const payload = {
         token,
         imageUrl,
         createdAt,
-        barcode: scannedBarcode,
-        language,
+        language: getLanguageNameInEnglish(locale),
         userComment,
-      });
+      };
+      const queued = barcode
+        ? await emitWithRetry("createBarcodedFood", { ...payload, barcode })
+        : await emitWithRetry("createScannedFood", payload);
+      if (!queued) return;
 
-      if (success) {
-        console.log("Emitted createBarcodedFood event", {
-          imageUrl,
-          createdAt,
-          barcode: scannedBarcode,
-          language,
-          userComment,
-        });
-
-        // Add to processing store
-        const tempId = `temp_${Date.now()}`;
-        addProcessingItem({
-          id: tempId,
-          type: "barcoded",
-          imageUrl,
-          createdAt,
-        });
-
-        console.log("Added processing item:", {
-          tempId,
-          imageUrl,
-          type: "barcoded",
-          userComment,
-        });
-
-        setScannedBarcode(null);
-      } else {
-        console.error("Failed to emit createBarcodedFood event");
-        setIsCapturing(false);
-        return;
-      }
-    } else {
-      const success = await emitWithRetry("createScannedFood", {
-        token,
-        imageUrl,
-        createdAt,
-        language,
-        userComment,
-      });
-
-      if (success) {
-        console.log("Emitted createScannedFood event", {
-          imageUrl,
-          createdAt,
-          language,
-          userComment,
-        });
-      } else {
-        console.error("Failed to emit createScannedFood event");
-        setIsCapturing(false);
-        return;
-      }
-
-      const tempId = `temp_${Date.now()}`;
       addProcessingItem({
-        id: tempId,
-        type: "scanned",
+        id: `temp_${Date.now()}`,
+        type: barcode ? "barcoded" : "scanned",
         imageUrl,
         createdAt,
       });
-
-      console.log("Added processing item:", { tempId, imageUrl });
-    }
-
-    router.push("/(tabs)/home" as any);
-    setIsCapturing(false);
-
-    setTimeout(() => {
-      checkAndRequestReview();
-    }, 1000);
-  };
-
-  const handleCapture = async () => {
-    if (cameraRef.current && !isCapturing) {
-      if (mode === "barcode" && !scannedBarcode) {
-        Alert.alert(
-          t("barcodeNotFound") || "Barcode not found",
-          t("pleasePointAtBarcode") ||
-            "Please point the camera at a barcode and wait for it to be detected",
-          [{ text: "OK" }]
-        );
-        return;
-      }
-
-      setIsCapturing(true);
-      try {
-        const photo = await cameraRef.current.takePictureAsync();
-        console.log("Photo taken:", photo);
-        setFlashEnabled(false);
-
-        const rotation = photo.exif?.Orientation
-          ? getRotationFromExif(photo.exif.Orientation)
-          : 0;
-
-        const actions = [];
-        if (rotation !== 0) {
-          actions.push({ rotate: rotation });
-        }
-
-        const fixedPhoto = await ImageManipulator.manipulateAsync(
-          photo.uri,
-          actions,
-          { compress: 1, format: ImageManipulator.SaveFormat.JPEG }
-        );
-
-        const uploadResult = await uploadFile(fixedPhoto as any);
-        console.log("Upload result:", uploadResult);
-
-        const imageUrl = uploadResult?.url;
-
-        if (!imageUrl) {
-          console.error("No image URL returned from upload");
-          setIsCapturing(false);
-          return;
-        }
-
-        const token = await tokenService.get();
-        if (!token) {
-          console.error("No token available");
-          setIsCapturing(false);
-          return;
-        }
-
-        const createdAt = new Date().toISOString();
-        const language = getLanguageNameInEnglish(locale);
-
-        if (mode === "barcode" && scannedBarcode) {
-          const success = await emitWithRetry("createBarcodedFood", {
-            token,
-            imageUrl,
-            createdAt,
-            barcode: scannedBarcode,
-            language,
-          });
-
-          if (success) {
-            console.log("Emitted createBarcodedFood event", {
-              imageUrl,
-              createdAt,
-              barcode: scannedBarcode,
-              language,
-            });
-
-            // Add to processing store
-            const tempId = `temp_${Date.now()}`;
-            addProcessingItem({
-              id: tempId,
-              type: "barcoded",
-              imageUrl,
-              createdAt,
-            });
-
-            console.log("Added processing item:", {
-              tempId,
-              imageUrl,
-              type: "barcoded",
-            });
-
-            setScannedBarcode(null);
-          } else {
-            console.error("Failed to emit createBarcodedFood event");
-            setIsCapturing(false);
-            return;
-          }
-        } else {
-          const success = await emitWithRetry("createScannedFood", {
-            token,
-            imageUrl,
-            createdAt,
-            language,
-          });
-
-          if (success) {
-            console.log("Emitted createScannedFood event", {
-              imageUrl,
-              createdAt,
-              language,
-            });
-          } else {
-            console.error("Failed to emit createScannedFood event");
-            setIsCapturing(false);
-            return;
-          }
-
-          const tempId = `temp_${Date.now()}`;
-          addProcessingItem({
-            id: tempId,
-            type: "scanned",
-            imageUrl,
-            createdAt,
-          });
-
-          console.log("Added processing item:", { tempId, imageUrl });
-        }
-
-        router.push("/(tabs)/home" as any);
-        setIsCapturing(false);
-
-        setTimeout(() => {
-          checkAndRequestReview();
-        }, 1000);
-      } catch (error) {
-        console.error("Error taking photo or uploading:", error);
-        setIsCapturing(false);
-      }
+      if (barcode) setScannedBarcode(null);
+      router.push("/(tabs)/home");
+      setTimeout(checkAndRequestReview, 1000);
+    } catch (error) {
+      console.error("Could not queue the scan", error);
+    } finally {
+      setIsCapturing(false);
     }
   };
 
   const handleBarcodeScanned = ({ data }: { data: string }) => {
-    console.log("Barcode scanned:", data);
     setScannedBarcode(data);
   };
 
   const handlePickImage = async () => {
-    const permissionResult =
-      await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permissionResult.granted) {
-      Alert.alert(t("permissionRequired"), t("pleaseAllowAccessToPhotos"));
-      return;
-    }
+    if (isCapturing) return;
 
-    setFlashEnabled(false);
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 1,
-    });
-
-    if (result.canceled) return;
-
-    setIsCapturing(true);
-
-    const file = result.assets[0];
-
-    const rotation = file.exif?.Orientation
-      ? getRotationFromExif(file.exif.Orientation)
-      : 0;
-
-    const actions = [];
-    if (rotation !== 0) {
-      actions.push({ rotate: rotation });
-    }
-
-    const fixedPhoto = await ImageManipulator.manipulateAsync(
-      file.uri,
-      actions,
-      { compress: 1, format: ImageManipulator.SaveFormat.JPEG }
-    );
-
-    const uploadResult = await uploadFile(fixedPhoto as any);
-    console.log("Upload result:", uploadResult);
-
-    const imageUrl = uploadResult?.url;
-
-    if (!imageUrl) {
-      console.error("No image URL returned from upload");
-      setIsCapturing(false);
-      return;
-    }
-
-    const dateKey = getSelectedDate(selectedDayIndex, todayIndex).toISOString();
-
-    setCapturedImage({ imageUrl, createdAt: dateKey });
-
-    toggleShowFoodComment(true);
-
-    // await processImageFromPicker(file);
-  };
-
-  const processImageFromPicker = async (file: ImagePicker.ImagePickerAsset) => {
     try {
-      const rotation = file.exif?.Orientation
-        ? getRotationFromExif(file.exif.Orientation)
-        : 0;
-
-      const actions = [];
-      if (rotation !== 0) {
-        actions.push({ rotate: rotation });
-      }
-
-      const fixedPhoto = await ImageManipulator.manipulateAsync(
-        file.uri,
-        actions,
-        { compress: 1, format: ImageManipulator.SaveFormat.JPEG }
-      );
-
-      const uploadResult = await uploadFile(fixedPhoto);
-      const imageUrl = uploadResult?.url;
-
-      if (!imageUrl) {
-        setIsCapturing(false);
+      const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permissionResult.granted) {
+        Alert.alert(t("permissionRequired"), t("pleaseAllowAccessToPhotos"));
         return;
       }
 
-      const token = await tokenService.get();
-      if (!token) {
-        setIsCapturing(false);
-        return;
-      }
+      setFlashEnabled(false);
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        quality: 1,
+      });
+      if (result.canceled) return;
 
-      const createdAt = new Date().toISOString();
-      const language = getLanguageNameInEnglish(locale);
-
-      if (mode === "barcode" && scannedBarcode) {
-        const success = await emitWithRetry("createBarcodedFood", {
-          token,
-          imageUrl,
-          createdAt,
-          barcode: scannedBarcode,
-          language,
-        });
-
-        if (success) {
-          addProcessingItem({
-            id: `temp_${Date.now()}`,
-            type: "barcoded",
-            imageUrl,
-            createdAt,
-          });
-
-          setScannedBarcode(null);
-        } else {
-          console.error("Failed to emit createBarcodedFood event");
-          setIsCapturing(false);
-          return;
-        }
-      } else {
-        const success = await emitWithRetry("createScannedFood", {
-          token,
-          imageUrl,
-          createdAt,
-          language,
-        });
-
-        if (success) {
-          addProcessingItem({
-            id: `temp_${Date.now()}`,
-            type: "scanned",
-            imageUrl,
-            createdAt,
-          });
-        } else {
-          console.error("Failed to emit createScannedFood event");
-          setIsCapturing(false);
-          return;
-        }
-      }
-
+      setIsCapturing(true);
+      await openPhotoComment(result.assets[0]);
+    } catch (error) {
+      console.error("Could not select or upload the scan photo", error);
       setIsCapturing(false);
-      router.push("/(tabs)/home");
-
-      setTimeout(() => {
-        checkAndRequestReview();
-      }, 1000);
-    } catch (e) {
-      setIsCapturing(false);
-      console.error("Image processing error:", e);
     }
   };
 
@@ -625,7 +293,6 @@ export default function ScannerScreen() {
                     toggleShowInstructions(true);
                   }}
                 >
-                  {/* <HelpCircle size={24} color={Colors.white} /> */}
                 </Pressable>
               </View>
             </View>
@@ -725,7 +392,6 @@ export default function ScannerScreen() {
                   pressed && !isCapturing && styles.captureButtonPressed,
                   isCapturing && styles.captureButtonDisabled,
                 ]}
-                // onPress={handleCapture}
                 onPress={handleCaptureUpload}
                 disabled={isCapturing}
               >
@@ -771,13 +437,6 @@ export default function ScannerScreen() {
         />
       </View>
 
-      {/* <PhotoInstructionsBottomSheet
-        visible={showInstructions}
-        onClose={() => setShowInstructions(false)}
-        onNext={() => setShowInstructions(false)}
-        currentStep={0}
-        totalSteps={4}
-      /> */}
 
       <FoodComment handleSave={handleSaveComment} />
     </View>
