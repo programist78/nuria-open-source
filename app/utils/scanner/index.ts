@@ -1,0 +1,1 @@
+export { getRotationFromExif } from "./getRotationFromExif";

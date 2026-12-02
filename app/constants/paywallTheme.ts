@@ -1,0 +1,25 @@
+import { ONBOARDING_THEME } from "./onboardingTheme";
+
+export const PAYWALL_THEME = {
+  background: ONBOARDING_THEME.background,
+  surface: ONBOARDING_THEME.surface,
+  surfaceElevated: "rgba(255, 252, 250, 0.96)",
+  surfaceSoft: "#FFF6F3",
+  border: ONBOARDING_THEME.border,
+  borderStrong: ONBOARDING_THEME.borderStrong,
+  text: ONBOARDING_THEME.text,
+  textMuted: ONBOARDING_THEME.textMuted,
+  accent: ONBOARDING_THEME.accent,
+  accentStrong: ONBOARDING_THEME.accentStrong,
+  accentSoft: ONBOARDING_THEME.accentSoft,
+  accentSoftest: ONBOARDING_THEME.accentSoftest,
+  darkButton: ONBOARDING_THEME.darkButton,
+  darkButtonText: ONBOARDING_THEME.darkButtonText,
+  successSoft: ONBOARDING_THEME.accentSoftest,
+  successBorder: "rgba(246, 106, 119, 0.16)",
+  successText: ONBOARDING_THEME.accentStrong,
+  iconSoft: "#FFF2F4",
+  iconBorder: "rgba(246, 106, 119, 0.14)",
+  iconTint: ONBOARDING_THEME.accentStrong,
+  shadow: ONBOARDING_THEME.shadow,
+} as const;

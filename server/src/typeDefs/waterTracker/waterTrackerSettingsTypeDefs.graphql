@@ -1,0 +1,26 @@
+type WaterTrackerSettings {
+    id: ID!
+    userId: ID!
+    isWaterTrackerEnabled: Boolean!
+    unitType: UnitType!
+    stepMl: Float!
+}
+
+enum UnitType {
+    FLUID_OUNCE
+    MILLILITER
+}
+
+input ChangeWaterTrackerSettingsInput {
+    isWaterTrackerEnabled: Boolean
+    unitType: UnitType
+    stepMl: Float
+}
+
+type Mutation {
+    changeWaterTrackerSettings(input: ChangeWaterTrackerSettingsInput!): Boolean!
+}
+
+type Query {
+    getWaterTrackerSettings: WaterTrackerSettings!
+}

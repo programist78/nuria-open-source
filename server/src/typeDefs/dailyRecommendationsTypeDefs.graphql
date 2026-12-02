@@ -1,0 +1,109 @@
+type DailyRecommendations {
+	id: ID!
+	userId: ID!
+	calories: Float!
+    carbs: Float!
+	protein: Float!
+	fats: Float!
+	fiber: Float!
+	sugar: Float!
+	sodium: Float!
+    healthScore: Float!
+}
+
+type DailyRecommendationsDto{
+	calories: Float!
+	carbs: Float!
+	protein: Float!
+	fats: Float!
+	fiber: Float!
+	sugar: Float!
+	sodium: Float!
+	healthScore: Float!
+}
+
+type NewCaloriesRecommendationsDto {
+	previousCalories: Float!
+	newCalories: Int!
+}
+
+input GetAppropriateDailyRecommendationsInput{
+	gender: Gender!
+    howManyWorkouts: HowManyWorkouts!
+    ##whereDidYouHearAboutUs: WhereDidYouHearAboutUs!
+    heightInCm: Float!
+    weightInKg: Float!
+    bornDate: Date!
+    goal: Goal!
+    goalWeightInKg: Float
+    speedPerWeek: Float #loss weight / gain weight
+    ##stoppingYou: StoppingYou!
+    specificDiet: SpecificDiet!
+    ##accomplishment: Accomplishment!
+}
+
+input GetNewCaloriesRecommendationsInput {
+	previousWeight: Float!
+	currentWeight: Float!
+}
+
+enum SpecificDiet {
+	CLASSIC
+    PESCETARIAN
+    VEGETARIAN
+    VEGAN
+    KETO
+    LOW_CARB
+    MEDITERRANEAN
+}
+
+enum Goal {
+	LOSE_WEIGHT
+	GAIN_WEIGHT
+	MAINTAIN_WEIGHT
+}
+
+enum HowManyWorkouts {
+	ZERO_TWO
+    THREE_FIVE
+    SIX_PLUS
+}
+
+enum Gender {
+	MALE
+	FEMALE
+    OTHER
+}
+
+type Query{
+	getAppropriateDailyRecommendations(input: GetAppropriateDailyRecommendationsInput): DailyRecommendationsDto!
+    getDailyRecommendations: DailyRecommendations!
+	getNewCaloriesRecommendations(input: GetNewCaloriesRecommendationsInput!): NewCaloriesRecommendationsDto!
+}
+
+input SaveDailyRecommendationsInput {
+	calories: Float!
+	carbs: Float!
+	protein: Float!
+	fats: Float!
+	healthScore: Float!
+	fiber: Float!
+	sugar: Float!
+	sodium: Float!
+}
+
+input ChangeDailyRecommendationsInput {
+	calories: Float
+	carbs: Float
+	protein: Float
+	fats: Float
+	fiber: Float
+	sugar: Float
+	sodium: Float
+	healthScore: Float
+}
+
+type Mutation {
+	saveDailyRecommendations(input: SaveDailyRecommendationsInput): Boolean!
+	changeDailyRecommendations(input: ChangeDailyRecommendationsInput): Boolean!
+}

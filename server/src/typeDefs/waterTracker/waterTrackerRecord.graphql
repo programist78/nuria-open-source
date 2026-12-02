@@ -1,0 +1,25 @@
+type WaterTrackerRecord {
+    id: ID!
+    userId: ID!
+    recordedMl: Float!
+    createdAt: Date!
+}
+
+input ChangeWaterTrackerRecordInput {
+    waterTrackerRecordId: ID!
+    recordedMl: Float!
+}
+
+type Mutation {
+    changeWaterTrackerRecord(input: ChangeWaterTrackerRecordInput!): Boolean!
+}
+
+input GetTodayWaterTrackerRecordInput {
+    offsetMin: Float!
+}
+
+type Query {
+    getTodayWaterTrackerRecord(
+        input: GetTodayWaterTrackerRecordInput!
+    ): WaterTrackerRecord!
+}

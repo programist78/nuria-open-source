@@ -1,0 +1,11 @@
+export { default as EditModal } from "./EditModal";
+export { default as FoodHeader } from "./FoodHeader";
+export { default as FoodImage } from "./FoodImage";
+export { default as FoodReview } from "./FoodReview";
+export { default as FoodTitleSection } from "./FoodTitleSection";
+export { default as NutritionSlider } from "./NutritionSlider";
+export { default as IngredientsSection } from "./IngredientsSection";
+export { default as AddIngredientModal } from "./AddIngredientModal";
+export { default as FooterButtons } from "./FooterButtons";
+export { default as DeleteProductModal } from "./DeleteProductModal";
+export type { Ingredient } from "./IngredientsSection";

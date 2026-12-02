@@ -1,0 +1,15 @@
+export const LANGUAGES = [
+  { code: 'en', label: 'English', flag: '🇬🇧' },
+  { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
+  { code: 'uk', label: 'Українська', flag: '🇺🇦' },
+  { code: 'it', label: 'Italiano', flag: '🇮🇹' },
+  { code: 'zh', label: '中文', flag: '🇨🇳' },
+  { code: 'hi', label: 'हिंदी', flag: '🇮🇳' },
+  { code: 'es', label: 'Español', flag: '🇪🇸' },
+  { code: 'fr', label: 'Français', flag: '🇫🇷' },
+  { code: 'ru', label: 'Русский', flag: '🇷🇺' },
+  { code: 'pt', label: 'Português', flag: '🇵🇹' },
+  { code: 'ro', label: 'Română', flag: '🇷🇴' },
+  { code: 'az', label: 'Azərbaycan', flag: '🇦🇿' },
+  { code: 'nl', label: 'Nederlands', flag: '🇳🇱' },
+] as const;

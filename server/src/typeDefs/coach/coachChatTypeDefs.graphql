@@ -1,0 +1,26 @@
+type CoachChat {
+    id: ID!
+    userId: ID!
+    title: String!
+    createdAt: Date!
+}
+
+input GetOneCoachChatInput {
+    id: ID!
+}
+
+input OffsetLimitInput {
+    offset: Int!
+    limit: Int!
+}
+
+type GetCoachChatsResponse {
+    chats: [CoachChat!]!
+    nextOffset: Int
+    hasMore: Boolean!
+}
+
+type Query {
+    getOneCoachChat(input: GetOneCoachChatInput): CoachChat!
+    getCoachChats(input: OffsetLimitInput): GetCoachChatsResponse
+}

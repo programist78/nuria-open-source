@@ -1,0 +1,82 @@
+type AffiliateConversion {
+    userId: ID!
+    firstConversionDate: String!
+}
+
+type ConversionStatus {
+    userId: ID!
+    firstConversionDate: String!
+    daysSinceFirstConversion: Int!
+    isActive: Boolean!
+    daysRemaining: Int!
+}
+
+type AffiliateStats {
+    affiliateId: ID!
+    email: String!
+    referralCode: String!
+    totalReferrals: Int!
+    totalConversions: Int!
+    activeConversions: Int!
+    expiredConversions: Int!
+    totalEarnings: Float!
+    balance: Float!
+    conversions: [ConversionStatus!]!
+}
+
+type Affiliate {
+    id: ID!
+    firstName: String!
+    lastName: String!
+    email: String!
+    passwordHash: String!
+    referralCode: String!
+    referralUserIds: [ID!]
+    conversions: [AffiliateConversion!]
+    totalEarnings: Float!
+    balance: Float!
+}
+
+type AffiliateDTO {
+    id: ID!
+    firstName: String!
+    lastName: String!
+    email: String!
+    referralCode: String!
+    referralUserIds: [ID!]
+    conversions: [AffiliateConversion!]
+    totalEarnings: Float!
+    balance: Float!
+}
+
+input RegisterAffiliateInput {
+    firstName: String!
+    lastName: String!
+    email: String!
+    password: String!
+}
+
+type AffiliateAuthResponse {
+    affiliate: AffiliateDTO
+    token: String
+}
+
+input ChangeAffiliateCodeInput {
+    referralCode: String!
+}
+
+input LoginAffiliateInput {
+    email: String!
+    password: String!
+}
+
+type Query {
+    getAffiliateStats: AffiliateStats!
+}
+
+type Mutation {
+    registerAffiliate(input: RegisterAffiliateInput!): AffiliateAuthResponse!
+    loginAffiliate(input: LoginAffiliateInput!): AffiliateAuthResponse!
+    changeAffiliateCode(input: ChangeAffiliateCodeInput!): Boolean!
+    checkAffiliateCode(referralCode: String!): Boolean!
+}

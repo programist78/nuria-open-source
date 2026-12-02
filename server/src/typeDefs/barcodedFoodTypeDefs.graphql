@@ -1,0 +1,60 @@
+type BarcodedFood {
+    id: ID!
+    userId: ID!
+    imageUrl: String!
+    barcode: String
+    createdAt: Date!
+    updatedAt: Date!
+    status: ScanningStatus!
+    userComment: String
+    scanningError: String
+    title: String
+    grams: Float
+    calories: Float
+    proteinG: Float
+    carbsG: Float
+    fatsG: Float
+    fiberG: Float
+    sugarG: Float
+    sodiumMg: Float
+    healthScore: Float
+    review: Review
+    ingredients: [Ingredient!]
+}
+
+type Query {
+    getBarcodedFood(barcodedFoodId: ID!): BarcodedFood!
+}
+
+input IngredientInput {
+    title: String!
+    calories: Float!
+    portion: String!
+}
+
+input ChangeBarcodedFoodInput {
+    barcodedFoodId: ID!
+    imageUrl: String
+    title: String
+    grams: Float
+    calories: Float
+    proteinG: Float
+    carbsG: Float
+    fatsG: Float
+    fiberG: Float
+    sugarG: Float
+    sodiumMg: Float
+    healthScore: Float
+    ingredients: [IngredientInput!]
+}
+
+input AddBarcodedFoodReviewInput {
+    barcodedFoodId: ID!
+    review: ReviewInput!
+}
+
+type Mutation {
+    changeBarcodedFood(input: ChangeBarcodedFoodInput!): Boolean!
+    deleteBarcodedFood(barcodedFoodId: ID!): Boolean!
+    addBarcodedFoodReview(input: AddBarcodedFoodReviewInput!): Boolean!
+}

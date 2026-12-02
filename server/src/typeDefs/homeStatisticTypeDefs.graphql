@@ -1,0 +1,51 @@
+input GetHomeStatisticByDayInput {
+    offsetMin: Float!
+    dateDay: Date!
+}
+
+type GetHomeStatisticByDayResponse {
+    calories: DailyNormAndLeft!
+    protein: DailyNormAndLeft!
+    carbs: DailyNormAndLeft!
+    fats: DailyNormAndLeft!
+    fiber: DailyNormAndLeft!
+    sugar: DailyNormAndLeft!
+    sodium: DailyNormAndLeft!
+    healthScore: Float!
+    scannedFoods: [ScannedFood!]!
+    barcodedFoods: [BarcodedFood!]!
+    registeredActivities: [RegisteredActivity!]!
+}
+
+type DailyNormAndLeft {
+    dailyNorm: Float!
+    left: Float!
+}
+
+input GetStatisticsByDateRangeInput {
+    offsetMin: Float!
+    startDate: Date!
+    endDate: Date!
+}
+
+type GetStatisticsByDateRangeResponse {
+    calories: DailyNormAndLeft!
+    days: [DayStatistic!]!
+}
+
+type DayStatistic {
+    date: Date!
+    calories: Float!
+    protein: Float!
+    carbs: Float!
+    fats: Float!
+}
+
+type Query {
+    getHomeStatisticByDay(
+        input: GetHomeStatisticByDayInput!
+    ): GetHomeStatisticByDayResponse!
+    getStatisticsByDateRange(
+        input: GetStatisticsByDateRangeInput!
+    ): GetStatisticsByDateRangeResponse!
+}

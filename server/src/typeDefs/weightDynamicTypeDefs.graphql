@@ -1,0 +1,26 @@
+type WeightDynamic {
+    id: ID!
+    userId: ID!
+    startedWithWeightKg: Float!
+    goalWeightKg: Float!
+    currentWeightKg: Float!
+    weightStatistic: [WeightStatistic!]!
+}
+
+type WeightStatistic {
+    date: Date!
+    weightKg: Float!
+}
+
+type Query {
+    getWeightDynamic: WeightDynamic
+}
+
+input AddWeightUpdateInput {
+    weightKg: Float!
+}
+
+type Mutation {
+    addWeightUpdate(input: AddWeightUpdateInput!): Boolean!
+}
+

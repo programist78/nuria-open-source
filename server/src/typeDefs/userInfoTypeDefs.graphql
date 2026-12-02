@@ -1,0 +1,95 @@
+type UserInfo {
+    id: ID!
+    userId: ID!
+    gender: Gender!
+    howManyWorkouts: HowManyWorkouts!
+    whereDidYouHearAboutUs: WhereDidYouHearAboutUs
+    heightInCm: Float!
+    weightInKg: Float!
+    bornDate: Date!
+    goal: Goal!
+    goalWeightInKg: Float
+    speedPerWeek: Float #loss weight / gain weight
+    stoppingYou: StoppingYou!
+    specificDiet: SpecificDiet!
+    accomplishment: Accomplishment!
+    unitSystem: UnitSystem!
+    referralCode: String
+    voiceModeLang: String   
+}
+
+enum UnitSystem {
+    METRIC
+    IMPERIAL
+}
+
+enum WhereDidYouHearAboutUs {
+    APP_STORE
+    INSTAGRAM
+    GOOGLE
+    YOUTUBE
+    FRIENDS_OR_FAMILY
+    X
+    TIKTOK
+    OTHER
+}
+
+enum StoppingYou {
+    LACK_CONSISTENCY
+    UNHEALTHY_EATING_HABITS
+    LACK_SUPPORT
+    BUSY_SCHEDULE
+    LACK_MEAL_INSPIRATION
+}
+
+enum Accomplishment {
+    EAT_AND_LIVE_HEALTHIER
+    BOOST_ENERGY_AND_MOOD
+    STAY_MOTIVATED_AND_CONSISTENT
+    FEEL_BETTER_ABOUT_BODY
+}
+
+input SaveUserInfoInput {
+    gender: Gender!
+    howManyWorkouts: HowManyWorkouts!
+    whereDidYouHearAboutUs: WhereDidYouHearAboutUs
+    heightInCm: Float!
+    weightInKg: Float!
+    bornDate: Date!
+    goal: Goal!
+    goalWeightInKg: Float
+    speedPerWeek: Float #loss weight / gain weight
+    stoppingYou: StoppingYou!
+    specificDiet: SpecificDiet!
+    accomplishment: Accomplishment!
+    unitSystem: UnitSystem
+    referralCode: String
+    voiceModeLang: String
+}
+
+input ChangeUserInfoInput {
+    gender: Gender
+    howManyWorkouts: HowManyWorkouts
+    whereDidYouHearAboutUs: WhereDidYouHearAboutUs
+    heightInCm: Float
+    weightInKg: Float
+    bornDate: Date
+    goal: Goal
+    goalWeightInKg: Float
+    speedPerWeek: Float
+    stoppingYou: StoppingYou
+    specificDiet: SpecificDiet
+    accomplishment: Accomplishment
+    unitSystem: UnitSystem
+    referralCode: String
+    voiceModeLang: String
+}
+
+type Query {
+    getUserInfo: UserInfo!
+}
+
+type Mutation {
+    saveUserInfo(input: SaveUserInfoInput!): Boolean!
+    changeUserInfo(input: ChangeUserInfoInput!): Boolean!
+}

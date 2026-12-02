@@ -1,0 +1,75 @@
+type ScannedFood {
+    id: ID!
+    userId: ID!
+    imageUrl: String
+    foodDescription: String
+    createdAt: Date!
+    updatedAt: Date!
+    status: ScanningStatus!
+    userComment: String
+    scanningError: String
+    title: String
+    grams: Float
+    portions: Float
+    calories: Float
+    proteinG: Float
+    carbsG: Float
+    fatsG: Float
+    fiberG: Float
+    sugarG: Float
+    sodiumMg: Float
+    healthScore: Float
+    review: Review
+    ingredients: [Ingredient!]
+}
+
+enum ScanningStatus {
+    IN_PROGRESS
+    COMPLETED
+    FAILED
+}
+
+type Ingredient {
+    title: String!
+    calories: Float!
+    portion: String!
+}
+
+type Query {
+    getScannedFood(scannedFoodId: ID!): ScannedFood!
+}
+
+input IngredientInput {
+    title: String!
+    calories: Float!
+    portion: String!
+}
+
+input ChangeScannedFoodInput {
+    scannedFoodId: ID!
+    imageUrl: String
+    foodDescription: String
+    title: String
+    grams: Float
+    portions: Float
+    calories: Float
+    proteinG: Float
+    carbsG: Float
+    fatsG: Float
+    fiberG: Float
+    sugarG: Float
+    sodiumMg: Float
+    healthScore: Float
+    ingredients: [IngredientInput!]
+}
+
+input AddScannedFoodReviewInput {
+    scannedFoodId: ID!
+    review: ReviewInput!
+}
+
+type Mutation {
+    changeScannedFood(input: ChangeScannedFoodInput!): Boolean!
+    deleteScannedFood(scannedFoodId: ID!): Boolean!
+    addScannedFoodReview(input: AddScannedFoodReviewInput!): Boolean!
+}

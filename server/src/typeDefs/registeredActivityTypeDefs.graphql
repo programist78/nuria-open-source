@@ -1,0 +1,62 @@
+type RegisteredActivity{
+	id: ID!
+	userId: ID!
+	type: RegisteredActivityType!
+	durationMin: Float!
+	intensityLevel: RegisteredIntensityLevel!
+	calories: Float!
+	createdAt: Date! 
+	updatedAt: Date!
+}
+
+enum RegisteredActivityType{
+	RUNNING
+	WALKING
+	CYCLING
+	INDOOR_CYCLING
+	SWIMMING
+	YOGA
+	PILATES
+	STRETCHING
+	GYM_WORKOUT
+	DANCING
+	HIKING
+	FOOTBALL_SOCCER
+	BASKETBALL
+	TENNIS
+	BADMINTON
+	VOLLEYBALL
+}
+
+enum RegisteredIntensityLevel{
+	LOW
+	MODERATE
+	HIGH
+	VERY_HIGH
+}
+
+type Query{
+	getRegisteredActivity(registeredActivityId: ID!): RegisteredActivity!
+}
+
+input CreateRegisteredActivityInput {
+	type: RegisteredActivityType!
+	durationMin: Float!
+	intensityLevel: RegisteredIntensityLevel!
+	calories: Float!
+	createdAt: Date!
+}
+
+input ChangeRegisteredActivityInput {
+	registeredActivityId: ID!
+	type: RegisteredActivityType
+	durationMin: Float
+	intensityLevel: RegisteredIntensityLevel
+	calories: Float
+}
+
+type Mutation {
+	createRegisteredActivity(input: CreateRegisteredActivityInput!): RegisteredActivity!
+	changeRegisteredActivity(input: ChangeRegisteredActivityInput!): Boolean!
+	deleteRegisteredActivity(registeredActivityId: ID!): Boolean!
+}

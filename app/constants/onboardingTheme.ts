@@ -1,0 +1,28 @@
+export const ONBOARDING_THEME = {
+  background: "#FFF7F2",
+  backgroundAccent: "#FFF0F3",
+  backgroundSoft: "#FFFDF9",
+  surface: "#FFFCFA",
+  surfaceMuted: "#FFF1EC",
+  surfaceStrong: "#FFE5E7",
+  text: "#32424F",
+  textMuted: "#756E75",
+  textSoft: "#9E9097",
+  accent: "#FF7F88",
+  accentStrong: "#F66A77",
+  accentSoft: "#FFD8DD",
+  accentSoftest: "#FFF0F3",
+  mint: "#BFE5D8",
+  butter: "#F8D88A",
+  border: "rgba(85, 69, 82, 0.10)",
+  borderStrong: "rgba(85, 69, 82, 0.18)",
+  glow: "rgba(255,255,255,0.88)",
+  shadow: "rgba(200, 131, 143, 0.18)",
+  progressTrack: "#F7D9DE",
+  progressFill: "#FF7F88",
+  darkButton: "#162033",
+  darkButtonText: "#FFFFFF",
+  success: "#6ABF97",
+} as const;
+
+export type OnboardingThemeKey = keyof typeof ONBOARDING_THEME;

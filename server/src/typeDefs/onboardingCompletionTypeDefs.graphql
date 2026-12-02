@@ -1,0 +1,20 @@
+type OnboardingCompletion {
+    id: ID!
+    uniqueId: String!
+    step: Int!
+    createdAt: Date!
+    updatedAt: Date!
+}
+
+input ChangeOnboardingCompletionInput {
+    uniqueId: String!
+    step: Int!
+}
+
+type Mutation {
+    changeOnboardingCompletion(input: ChangeOnboardingCompletionInput!): OnboardingCompletion!
+}
+
+type Query {
+    getOnboardingCompletion: OnboardingCompletion!
+}

@@ -1,0 +1,85 @@
+{
+  "expo": {
+    "name": "Nuria",
+    "slug": "nuria",
+    "version": "2.6.9",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "nuria",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#fff7f2"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.example.nuria",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Allow Nuria to access your photos to scan food items",
+        "NSCameraUsageDescription": "Allow Nuria to access your camera to scan food items",
+        "NSMicrophoneUsageDescription": "Allow Nuria to access your microphone",
+        "NSUserTrackingUsageDescription": "Allow Nuria to track your activity across apps and websites to measure ad performance and improve acquisition campaigns.",
+        "NSUserNotificationUsageDescription": "We use notifications to remind you take a photo of your meal",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "org.example.nuria",
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO",
+        "com.google.android.gms.permission.AD_ID"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-dev-client",
+      "expo-router",
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "Allow Nuria to track your activity across apps and websites to measure ad performance and improve acquisition campaigns."
+        }
+      ],
+      "expo-apple-authentication",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "The app accesses your photos to scan food items."
+        }
+      ],
+      "expo-localization",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow $(PRODUCT_NAME) to use the microphone.",
+          "speechRecognitionPermission": "Allow $(PRODUCT_NAME) to use speech recognition.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ],
+      "./plugins/withIosBuildSettings",
+      "./plugins/withAppsFlyerIosOnly"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

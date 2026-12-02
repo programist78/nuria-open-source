@@ -1,0 +1,82 @@
+type Notification {
+    id: ID!
+    userId: ID!
+    isActive: Boolean!
+    expirationTime: Date
+    token: String
+    lastRequestedAt: Date
+    lastNotificationsSentAt: LastNotificationsSentAt
+    dailyNotifications: DailyNotifications
+}
+
+type DailyNotifications {
+    isActive: Boolean!
+    notificationWithTime: [NotificationWithTime]
+}
+
+type NotificationWithTime {
+    type: NotificationType!
+    time: Date! #тут закладаємо час для notifications
+    lastSentAt: Date
+}
+
+type LastNotificationsSentAt {
+    updateWeightReminder: Date
+    trialEndReminder: Date
+    logFoodReminder: Date
+    subscriptionDiscountReminder: Date
+    welcome: Date
+    firstScanReminder: Date
+    consistencyTip: Date
+    weekComplete: Date
+    gentleNudge: Date
+    goalReminder: Date
+    lastTouch: Date
+}
+
+enum NotificationType {
+    FOOD_SCANNED
+    BARCODE_SCANNED
+    UPDATE_WEIGHT_REMINDER
+    TRIAL_END_REMINDER
+    LOG_FOOD_REMINDER
+    SUBSCRIPTION_DISCOUNT
+    WELCOME
+    FIRST_SCAN_REMINDER
+    CONSISTENCY_TIP
+    WEEK_COMPLETE
+    GENTLE_NUDGE
+    GOAL_REMINDER
+    LAST_TOUCH
+
+    EATING_BREAKFAST
+    EATING_LUNCH
+    EATING_DINNER
+    EATING_SNACK
+}
+
+type Query {
+    getNotification: Notification
+}
+
+input ChangeNotificationInput {
+    expirationTime: Date
+    token: String
+    isActive: Boolean
+    lastRequestedAt: Date
+}
+
+input ChangeDailyNotificationsInput {
+    isActive: Boolean!
+    notificationWithTime: [NotificationWithTimeInput]
+}
+
+input NotificationWithTimeInput {
+    type: NotificationType!
+    time: Date! 
+}
+
+type Mutation {
+    changeNotification(input: ChangeNotificationInput!): Boolean!
+    changeDailyNotifications(input: ChangeDailyNotificationsInput!): Boolean!
+}
