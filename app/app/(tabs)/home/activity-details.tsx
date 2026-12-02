@@ -20,12 +20,12 @@ import {
   RegisteredActivityDetailType,
 } from "@/api/getRegisteredActivity";
 import { changeRegisteredActivityMutation } from "@/api/changeRegisteredActivity";
+import { ActivityEnum } from "@/api/createRegisteredActivity";
 import { ArrowLeft, ChevronDown, MoreVertical } from "lucide-react-native";
 import { t } from "@/const/translations";
 import DeleteProductModal from "@/components/scan-result/DeleteProductModal";
 import { toggleDeleteProductModal } from "@/store/useHomeDataStore";
 import { getIntensityLevels } from "@/utils/activity-details";
-// import { getActivityTypes, getIntensityLevels } from "@/utils/activity-details";
 import { shadowBoxStyle } from "@/utils/shadowStyle";
 import { getActivityTypes } from "@/utils/register-activity.ts";
 
@@ -35,11 +35,13 @@ export default function ActivityDetailsScreen() {
   const insets = useSafeAreaInsets();
 
   const [isLoading, setIsLoading] = useState(true);
-  const [, setActivityData] =
-    useState<RegisteredActivityDetailType | null>(null);
-
-  const [selectedActivity, setSelectedActivity] = useState<any>(null);
-  const [selectedIntensity, setSelectedIntensity] = useState<any>(null);
+  const [selectedActivity, setSelectedActivity] =
+    useState<Pick<
+      ReturnType<typeof getActivityTypes>[number],
+      "id" | "name" | "icon" | "enumValue"
+    > | null>(null);
+  const [selectedIntensity, setSelectedIntensity] =
+    useState<ReturnType<typeof getIntensityLevels>[number] | null>(null);
   const [duration, setDuration] = useState("30");
   const [calories, setCalories] = useState("0");
 
@@ -57,6 +59,34 @@ export default function ActivityDetailsScreen() {
     const ACTIVITY_TYPES = getActivityTypes();
     const INTENSITY_LEVELS = getIntensityLevels();
 
+    const applyActivityData = (data: RegisteredActivityDetailType) => {
+      const activityType = ACTIVITY_TYPES.find(
+        (a) =>
+          a.enumValue === data.type ||
+          a.id.toLowerCase() === data.type.toLowerCase() ||
+          a.name.toLowerCase() === data.type.toLowerCase()
+      );
+      setSelectedActivity(
+        activityType || {
+          id: "running",
+          name: data.type,
+          icon: "🏃",
+          enumValue: ActivityEnum.RUNNING,
+        }
+      );
+
+      const intensityLevel = INTENSITY_LEVELS.find(
+        (i) =>
+          i.enumValue === data.intensityLevel ||
+          i.id.toLowerCase() === data.intensityLevel.toLowerCase() ||
+          i.name.toLowerCase() === data.intensityLevel.toLowerCase()
+      );
+      setSelectedIntensity(intensityLevel || INTENSITY_LEVELS[1]);
+
+      setDuration(data.durationMin.toString());
+      setCalories(data.calories.toString());
+    };
+
     try {
       if (!activityId) {
         Alert.alert(t("error"), t("missingActivityId"));
@@ -66,33 +96,7 @@ export default function ActivityDetailsScreen() {
 
       const cachedData = getRegisteredActivity(activityId);
       if (cachedData) {
-        setActivityData(cachedData);
-
-        const activityType = ACTIVITY_TYPES.find(
-          (a) =>
-            a.enumValue === cachedData.type ||
-            a.id.toLowerCase() === cachedData.type.toLowerCase() ||
-            a.name.toLowerCase() === cachedData.type.toLowerCase()
-        );
-        setSelectedActivity(
-          activityType || {
-            id: "running",
-            name: cachedData.type,
-            icon: "🏃",
-            enumValue: "RUNNING",
-          }
-        );
-
-        const intensityLevel = INTENSITY_LEVELS.find(
-          (i) =>
-            i.enumValue === cachedData.intensityLevel ||
-            i.id.toLowerCase() === cachedData.intensityLevel.toLowerCase() ||
-            i.name.toLowerCase() === cachedData.intensityLevel.toLowerCase()
-        );
-        setSelectedIntensity(intensityLevel || INTENSITY_LEVELS[1]);
-
-        setDuration(cachedData.durationMin.toString());
-        setCalories(cachedData.calories.toString());
+        applyActivityData(cachedData);
         setIsLoading(false);
       } else {
         setIsLoading(true);
@@ -109,33 +113,7 @@ export default function ActivityDetailsScreen() {
       }
 
       if (data) {
-        setActivityData(data);
-
-        const activityType = ACTIVITY_TYPES.find(
-          (a) =>
-            a.enumValue === data.type ||
-            a.id.toLowerCase() === data.type.toLowerCase() ||
-            a.name.toLowerCase() === data.type.toLowerCase()
-        );
-        setSelectedActivity(
-          activityType || {
-            id: "running",
-            name: data.type,
-            icon: "🏃",
-            enumValue: "RUNNING",
-          }
-        );
-
-        const intensityLevel = INTENSITY_LEVELS.find(
-          (i) =>
-            i.enumValue === data.intensityLevel ||
-            i.id.toLowerCase() === data.intensityLevel.toLowerCase() ||
-            i.name.toLowerCase() === data.intensityLevel.toLowerCase()
-        );
-        setSelectedIntensity(intensityLevel || INTENSITY_LEVELS[1]); // Default to Moderate
-
-        setDuration(data.durationMin.toString());
-        setCalories(data.calories.toString());
+        applyActivityData(data);
       }
     } catch (error) {
       console.error("Error loading activity data:", error);

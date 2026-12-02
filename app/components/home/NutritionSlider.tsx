@@ -3,7 +3,7 @@ import Colors from "@/constants/colors";
 import WaterCard from "./WaterCard";
 import CaloriesCard from "./CaloriesCard";
 import MacrosRow from "./MacrosRow";
-import HealthScoreCard from "./HealthScoreCard";
+import HealthScoreCard from "../HealthScoreCard";
 import { useSettingsStore } from "@/store/useSettingsStore";
 
 const { width } = Dimensions.get("window");

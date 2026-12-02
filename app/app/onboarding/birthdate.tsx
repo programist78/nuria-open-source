@@ -1,23 +1,16 @@
 import { router } from "expo-router";
-import { useRef, useState, useEffect } from "react";
+import { useState } from "react";
 import {
-  ScrollView,
   StyleSheet,
   View,
-  Pressable,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
 } from "react-native";
-import Text from "@/components/Text";
 import Button from "@/components/Button";
+import WheelPicker from "@/components/WheelPicker";
 import OnboardingLayout from "@/components/OnboardingLayout";
 import { useOnboardingStore } from "@/store/useOnboardingStore";
 import { ROUTES } from "@/const/routes";
 import { t } from "@/const/translations";
 import { useNavigationGuard } from "@/hooks/useNavigationGuard";
-import { ONBOARDING_THEME } from "@/constants/onboardingTheme";
-
-const ITEM_HEIGHT = 60;
 
 const getMonths = () => [
   t("january"),
@@ -53,87 +46,6 @@ const generateYears = () => {
 
 const days = generateDays();
 const years = generateYears();
-
-interface PickerProps {
-  options: (string | number)[];
-  selectedIndex: number;
-  onSelect: (index: number) => void;
-}
-
-function Picker({ options, selectedIndex, onSelect }: PickerProps) {
-  const scrollRef = useRef<ScrollView>(null);
-
-  // Scroll to initial position on mount
-  useEffect(() => {
-    setTimeout(() => {
-      scrollRef.current?.scrollTo({
-        y: selectedIndex * ITEM_HEIGHT,
-        animated: false,
-      });
-    }, 100);
-  }, []);
-
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetY = event.nativeEvent.contentOffset.y;
-    const index = Math.round(offsetY / ITEM_HEIGHT);
-    if (index !== selectedIndex && index >= 0 && index < options.length) {
-      onSelect(index);
-    }
-  };
-
-  const handleMomentumScrollEnd = (
-    event: NativeSyntheticEvent<NativeScrollEvent>
-  ) => {
-    const offsetY = event.nativeEvent.contentOffset.y;
-    const index = Math.round(offsetY / ITEM_HEIGHT);
-    scrollRef.current?.scrollTo({
-      y: index * ITEM_HEIGHT,
-      animated: true,
-    });
-  };
-
-  return (
-    <View style={styles.pickerContainer}>
-      <View style={styles.pickerHighlight} />
-      <ScrollView
-        ref={scrollRef}
-        style={styles.pickerScroll}
-        showsVerticalScrollIndicator={false}
-        snapToInterval={ITEM_HEIGHT}
-        decelerationRate="fast"
-        onScroll={handleScroll}
-        onMomentumScrollEnd={handleMomentumScrollEnd}
-        scrollEventThrottle={16}
-        contentContainerStyle={{
-          paddingVertical: ITEM_HEIGHT * 2,
-        }}
-      >
-        {options.map((option, index) => (
-          <Pressable
-            key={index}
-            style={styles.pickerItem}
-            onPress={() => {
-              onSelect(index);
-              scrollRef.current?.scrollTo({
-                y: index * ITEM_HEIGHT,
-                animated: true,
-              });
-            }}
-          >
-            <Text
-              style={[
-                styles.pickerItemText,
-                index === selectedIndex && styles.pickerItemTextActive,
-              ]}
-            >
-              {option}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </View>
-  );
-}
 
 export default function BirthdateScreen() {
   const data = useOnboardingStore((state) => state.data);
@@ -180,17 +92,20 @@ export default function BirthdateScreen() {
       scrollEnabled={false}
     >
       <View style={styles.pickerRow}>
-        <Picker
+        <WheelPicker
+          variant="birthdate"
           options={months}
           selectedIndex={monthIndex}
           onSelect={setMonthIndex}
         />
-        <Picker
+        <WheelPicker
+          variant="birthdate"
           options={days}
           selectedIndex={dayIndex}
           onSelect={setDayIndex}
         />
-        <Picker
+        <WheelPicker
+          variant="birthdate"
           options={years}
           selectedIndex={yearIndex}
           onSelect={setYearIndex}
@@ -205,45 +120,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 12,
     marginTop: 16,
-  },
-  pickerContainer: {
-    flex: 1,
-    height: ITEM_HEIGHT * 5,
-    position: "relative",
-    backgroundColor: ONBOARDING_THEME.surface,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: ONBOARDING_THEME.border,
-  },
-  pickerHighlight: {
-    position: "absolute",
-    top: ITEM_HEIGHT * 2,
-    left: 0,
-    right: 0,
-    height: ITEM_HEIGHT,
-    backgroundColor: "rgba(255, 127, 136, 0.18)",
-    borderRadius: 16,
-    zIndex: 0,
-    pointerEvents: "none",
-  },
-  pickerScroll: {
-    flex: 1,
-    zIndex: 1,
-  },
-  pickerItem: {
-    height: ITEM_HEIGHT,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1,
-  },
-  pickerItemText: {
-    fontSize: 18,
-    fontWeight: "500",
-    color: ONBOARDING_THEME.textMuted,
-  },
-  pickerItemTextActive: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: ONBOARDING_THEME.text,
   },
 });

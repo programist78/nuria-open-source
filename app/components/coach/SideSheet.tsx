@@ -165,6 +165,53 @@ export default function SideSheet({
     [onChatSelect, closeSideSheet]
   );
 
+  const renderHistorySection = (
+    chats: ChatType[],
+    title: string,
+    emptyLabel: string,
+  ) => (
+    <View style={styles.historySection}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <View style={styles.historyItemsContainer}>
+        {chats.length === 0 && !loading ? (
+          <Text style={styles.emptyText}>{emptyLabel}</Text>
+        ) : (
+          chats.map((chat) => {
+            const isActiveChat = chat.id === chatId;
+
+            return (
+              <Pressable
+                key={chat.id}
+                style={[
+                  styles.historyItem,
+                  isActiveChat && styles.historyItemHighlighted,
+                ]}
+                onPress={() => handleChatPress(chat)}
+                disabled={loadingMessages === chat.id}
+              >
+                {loadingMessages === chat.id ? (
+                  <ActivityIndicator
+                    size="small"
+                    color={Colors.primary}
+                    style={{ marginRight: 8 }}
+                  />
+                ) : null}
+                <Text
+                  style={[
+                    styles.historyItemText,
+                    isActiveChat && styles.historyItemTextHighlighted,
+                  ]}
+                >
+                  {chat.title}
+                </Text>
+              </Pressable>
+            );
+          })
+        )}
+      </View>
+    </View>
+  );
+
   if (!isVisible) return null;
 
   return (
@@ -190,208 +237,15 @@ export default function SideSheet({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.sideSheetScrollContent}
           >
-            <View style={styles.historySection}>
-              <Text style={styles.sectionTitle}>{t("sideSheetToday")}</Text>
-              <View style={styles.historyItemsContainer}>
-                {todayChats.length === 0 && !loading ? (
-                  <Text style={styles.emptyText}>{t("noChatsToday")}</Text>
-                ) : (
-                  todayChats.map((chat) => {
-                    const isActiveChat = chat.id === chatId;
-
-                    return (
-                      <Pressable
-                        key={chat.id}
-                        style={[
-                          styles.historyItem,
-                          isActiveChat && styles.historyItemHighlighted,
-                        ]}
-                        onPress={() => handleChatPress(chat)}
-                        disabled={loadingMessages === chat.id}
-                      >
-                        {loadingMessages === chat.id ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.primary}
-                            style={{ marginRight: 8 }}
-                          />
-                        ) : null}
-                        <Text
-                          style={[
-                            styles.historyItemText,
-                            isActiveChat && styles.historyItemTextHighlighted,
-                          ]}
-                        >
-                          {chat.title}
-                        </Text>
-                      </Pressable>
-                    );
-                  })
-                )}
-              </View>
-            </View>
-
-            <View style={styles.historySection}>
-              <Text style={styles.sectionTitle}>{t("sideSheetYesterday")}</Text>
-              <View style={styles.historyItemsContainer}>
-                {yesterdayChats.length === 0 && !loading ? (
-                  <Text style={styles.emptyText}>{t("noChatsYesterday")}</Text>
-                ) : (
-                  yesterdayChats.map((chat) => {
-                    const isActiveChat = chat.id === chatId;
-
-                    return (
-                      <Pressable
-                        key={chat.id}
-                        style={[
-                          styles.historyItem,
-                          isActiveChat && styles.historyItemHighlighted,
-                        ]}
-                        onPress={() => handleChatPress(chat)}
-                        disabled={loadingMessages === chat.id}
-                      >
-                        {loadingMessages === chat.id ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.primary}
-                            style={{ marginRight: 8 }}
-                          />
-                        ) : null}
-                        <Text
-                          style={[
-                            styles.historyItemText,
-                            isActiveChat && styles.historyItemTextHighlighted,
-                          ]}
-                        >
-                          {chat.title}
-                        </Text>
-                      </Pressable>
-                    );
-                  })
-                )}
-              </View>
-            </View>
-            <View style={styles.historySection}>
-              <Text style={styles.sectionTitle}>{t("thisWeek")}</Text>
-              <View style={styles.historyItemsContainer}>
-                {thisWeekChats.length === 0 && !loading ? (
-                  <Text style={styles.emptyText}>{t("noChatsThisWeek")}</Text>
-                ) : (
-                  thisWeekChats.map((chat) => {
-                    const isActiveChat = chat.id === chatId;
-                    return (
-                      <Pressable
-                        key={chat.id}
-                        style={[
-                          styles.historyItem,
-                          isActiveChat && styles.historyItemHighlighted,
-                        ]}
-                        onPress={() => handleChatPress(chat)}
-                        disabled={loadingMessages === chat.id}
-                      >
-                        {loadingMessages === chat.id ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.primary}
-                            style={{ marginRight: 8 }}
-                          />
-                        ) : null}
-                        <Text
-                          style={[
-                            styles.historyItemText,
-                            isActiveChat && styles.historyItemTextHighlighted,
-                          ]}
-                        >
-                          {chat.title}
-                        </Text>
-                      </Pressable>
-                    );
-                  })
-                )}
-              </View>
-            </View>
-
-            <View style={styles.historySection}>
-              <Text style={styles.sectionTitle}>{t("lastWeek")}</Text>
-              <View style={styles.historyItemsContainer}>
-                {lastWeekChats.length === 0 && !loading ? (
-                  <Text style={styles.emptyText}>{t("noChatsLastWeek")}</Text>
-                ) : (
-                  lastWeekChats.map((chat) => {
-                    const isActiveChat = chat.id === chatId;
-
-                    return (
-                      <Pressable
-                        key={chat.id}
-                        style={[
-                          styles.historyItem,
-                          isActiveChat && styles.historyItemHighlighted,
-                        ]}
-                        onPress={() => handleChatPress(chat)}
-                        disabled={loadingMessages === chat.id}
-                      >
-                        {loadingMessages === chat.id ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.primary}
-                            style={{ marginRight: 8 }}
-                          />
-                        ) : null}
-                        <Text
-                          style={[
-                            styles.historyItemText,
-                            isActiveChat && styles.historyItemTextHighlighted,
-                          ]}
-                        >
-                          {chat.title}
-                        </Text>
-                      </Pressable>
-                    );
-                  })
-                )}
-              </View>
-            </View>
-
-            <View style={styles.historySection}>
-              <Text style={styles.sectionTitle}>{t("sideSheetEarlier")}</Text>
-              <View style={styles.historyItemsContainer}>
-                {earlierChats.length === 0 && !loading ? (
-                  <Text style={styles.emptyText}>{t("noChatsEarlier")}</Text>
-                ) : (
-                  earlierChats.map((chat) => {
-                    const isActiveChat = chat.id === chatId;
-
-                    return (
-                      <Pressable
-                        key={chat.id}
-                        style={[
-                          styles.historyItem,
-                          isActiveChat && styles.historyItemHighlighted,
-                        ]}
-                        onPress={() => handleChatPress(chat)}
-                        disabled={loadingMessages === chat.id}
-                      >
-                        {loadingMessages === chat.id ? (
-                          <ActivityIndicator
-                            size="small"
-                            color={Colors.primary}
-                            style={{ marginRight: 8 }}
-                          />
-                        ) : null}
-                        <Text
-                          style={[
-                            styles.historyItemText,
-                            isActiveChat && styles.historyItemTextHighlighted,
-                          ]}
-                        >
-                          {chat.title}
-                        </Text>
-                      </Pressable>
-                    );
-                  })
-                )}
-              </View>
-            </View>
+            {renderHistorySection(todayChats, t("sideSheetToday"), t("noChatsToday"))}
+            {renderHistorySection(
+              yesterdayChats,
+              t("sideSheetYesterday"),
+              t("noChatsYesterday"),
+            )}
+            {renderHistorySection(thisWeekChats, t("thisWeek"), t("noChatsThisWeek"))}
+            {renderHistorySection(lastWeekChats, t("lastWeek"), t("noChatsLastWeek"))}
+            {renderHistorySection(earlierChats, t("sideSheetEarlier"), t("noChatsEarlier"))}
 
             {hasMore && (
               <View style={styles.loadMoreContainer}>

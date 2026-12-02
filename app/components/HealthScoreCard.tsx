@@ -1,6 +1,6 @@
 import { Heart } from "lucide-react-native";
 import { StyleSheet, View } from "react-native";
-import Text from "../Text";
+import Text from "./Text";
 import { t } from "@/const/translations";
 import Colors from "@/constants/colors";
 

@@ -2,7 +2,7 @@ import { Modal, Pressable, View, StyleSheet } from "react-native";
 import { useState, useEffect } from "react";
 import Text from "@/components/Text";
 import Colors from "@/constants/colors";
-import { Picker } from "@/app/onboarding/height-weight";
+import WheelPicker from "@/components/WheelPicker";
 import { t } from "@/const/translations";
 import { UnitSystem } from "@/types/onboarding";
 
@@ -174,19 +174,19 @@ export default function HeightPickerModal({
             <View style={styles.pickerSection}>
               <View style={styles.pickerGroup}>
                 {isMetric ? (
-                  <Picker
+                  <WheelPicker
                     options={cmOptions}
                     selectedIndex={heightCmIndex}
                     onSelect={handleCmIndexChange}
                   />
                 ) : (
                   <>
-                    <Picker
+                    <WheelPicker
                       options={feetOptions}
                       selectedIndex={heightFtIndex}
                       onSelect={handleFtIndexChange}
                     />
-                    <Picker
+                    <WheelPicker
                       options={inchesOptions}
                       selectedIndex={heightInIndex}
                       onSelect={handleInIndexChange}

@@ -1,23 +1,18 @@
 import { router } from "expo-router";
-import { useRef, useState, useEffect } from "react";
+import { useState } from "react";
 import {
-  Pressable,
-  ScrollView,
   StyleSheet,
   View,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
 } from "react-native";
 import Text from "@/components/Text";
 import Button from "@/components/Button";
+import WheelPicker from "@/components/WheelPicker";
 import OnboardingLayout from "@/components/OnboardingLayout";
 import { useOnboardingStore } from "@/store/useOnboardingStore";
 import { ROUTES } from "@/const/routes";
 import { t } from "@/const/translations";
 import { useNavigationGuard } from "@/hooks/useNavigationGuard";
 import { ONBOARDING_THEME } from "@/constants/onboardingTheme";
-
-const ITEM_HEIGHT = 50;
 
 const generateRange = (start: number, end: number, suffix: string = "") => {
   const arr: string[] = [];
@@ -29,87 +24,6 @@ const generateRange = (start: number, end: number, suffix: string = "") => {
 
 const poundsOptions = generateRange(80, 500, " lbs");
 const kgOptions = generateRange(30, 200, " kg");
-
-interface PickerProps {
-  options: string[];
-  selectedIndex: number;
-  onSelect: (index: number) => void;
-}
-
-function Picker({ options, selectedIndex, onSelect }: PickerProps) {
-  const scrollRef = useRef<ScrollView>(null);
-
-  // Scroll to initial position on mount
-  useEffect(() => {
-    setTimeout(() => {
-      scrollRef.current?.scrollTo({
-        y: selectedIndex * ITEM_HEIGHT,
-        animated: false,
-      });
-    }, 100);
-  }, []);
-
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetY = event.nativeEvent.contentOffset.y;
-    const index = Math.round(offsetY / ITEM_HEIGHT);
-    if (index !== selectedIndex && index >= 0 && index < options.length) {
-      onSelect(index);
-    }
-  };
-
-  const handleMomentumScrollEnd = (
-    event: NativeSyntheticEvent<NativeScrollEvent>
-  ) => {
-    const offsetY = event.nativeEvent.contentOffset.y;
-    const index = Math.round(offsetY / ITEM_HEIGHT);
-    scrollRef.current?.scrollTo({
-      y: index * ITEM_HEIGHT,
-      animated: true,
-    });
-  };
-
-  return (
-    <View style={styles.pickerContainer}>
-      <View style={styles.pickerHighlight} />
-      <ScrollView
-        ref={scrollRef}
-        style={styles.pickerScroll}
-        showsVerticalScrollIndicator={false}
-        snapToInterval={ITEM_HEIGHT}
-        decelerationRate="fast"
-        onScroll={handleScroll}
-        onMomentumScrollEnd={handleMomentumScrollEnd}
-        scrollEventThrottle={16}
-        contentContainerStyle={{
-          paddingVertical: ITEM_HEIGHT * 2,
-        }}
-      >
-        {options.map((option, index) => (
-          <Pressable
-            key={index}
-            style={styles.pickerItem}
-            onPress={() => {
-              onSelect(index);
-              scrollRef.current?.scrollTo({
-                y: index * ITEM_HEIGHT,
-                animated: true,
-              });
-            }}
-          >
-            <Text
-              style={[
-                styles.pickerItemText,
-                index === selectedIndex && styles.pickerItemTextActive,
-              ]}
-            >
-              {option}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </View>
-  );
-}
 
 export default function DesiredWeightScreen() {
   const data = useOnboardingStore((state) => state.data);
@@ -176,7 +90,8 @@ export default function DesiredWeightScreen() {
       </View>
 
       <View style={styles.pickerWrapper}>
-        <Picker
+        <WheelPicker
+          variant="desiredWeight"
           options={isMetric ? kgOptions : poundsOptions}
           selectedIndex={weightIndex}
           onSelect={setWeightIndex}
@@ -206,45 +121,5 @@ const styles = StyleSheet.create({
   pickerWrapper: {
     flex: 1,
     marginTop: 16,
-  },
-  pickerContainer: {
-    flex: 1,
-    height: ITEM_HEIGHT * 5,
-    position: "relative",
-    backgroundColor: ONBOARDING_THEME.surface,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: ONBOARDING_THEME.border,
-  },
-  pickerHighlight: {
-    position: "absolute",
-    top: ITEM_HEIGHT * 2,
-    left: 0,
-    right: 0,
-    height: ITEM_HEIGHT,
-    backgroundColor: "rgba(255, 127, 136, 0.18)",
-    borderRadius: 16,
-    zIndex: 0,
-    pointerEvents: "none",
-  },
-  pickerScroll: {
-    flex: 1,
-    zIndex: 1,
-  },
-  pickerItem: {
-    height: ITEM_HEIGHT,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1,
-  },
-  pickerItemText: {
-    fontSize: 17,
-    fontWeight: "500",
-    color: ONBOARDING_THEME.textMuted,
-  },
-  pickerItemTextActive: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: ONBOARDING_THEME.text,
   },
 });

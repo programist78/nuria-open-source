@@ -4,13 +4,7 @@ import Text from "@/components/Text";
 import Colors from "@/constants/colors";
 import { t } from "@/const/translations";
 import { shadowBoxStyle } from "@/utils/shadowStyle";
-
-export interface Ingredient {
-  id: number;
-  name: string;
-  calories: string;
-  portion: string;
-}
+import type { Ingredient } from "@/utils/scanner/ingredientEdits";
 
 interface IngredientsSectionProps {
   ingredients: Ingredient[];

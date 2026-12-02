@@ -1,4 +1,9 @@
 import {
+  applyIngredientDraft,
+  getChangedIngredients,
+  type Ingredient,
+} from "@/utils/scanner/ingredientEdits";
+import {
   View,
   StyleSheet,
   ScrollView,
@@ -21,7 +26,6 @@ import {
   AddIngredientModal,
   FooterButtons,
   DeleteProductModal,
-  type Ingredient,
 } from "@/components/scan-result";
 import { useScannedFoodStore } from "@/store/useScannedFoodStore";
 import {
@@ -109,6 +113,59 @@ export default function ScanResultScreen() {
     loadFoodData();
   }, [foodId]);
 
+  const applyFoodData = (data: ScannedFoodDetailType, replaceInitialValues = false) => {
+    setFoodData(data);
+    setImageUrl(data.imageUrl);
+    setFoodName(data.title);
+    setGrams(
+      data.grams && data.grams > 0
+        ? data.grams.toString()
+        : null,
+    );
+    setReview(data.review);
+    setServings(data.portions.toString());
+    setCalories(data.calories.toString());
+    setProtein(data.proteinG.toString());
+    setCarbs(data.carbsG.toString());
+    setFats(data.fatsG.toString());
+    setFiber(data.fiberG.toString());
+    setSugar(data.sugarG.toString());
+    setSodium(data.sodiumMg.toString());
+
+    const date = new Date(data.createdAt);
+    const formattedTime = date.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+    setTimestamp(formattedTime);
+
+    const mappedIngredients: Ingredient[] = data.ingredients.map(
+      (ing, index) => ({
+        id: index + 1,
+        name: ing.title,
+        calories: ing.calories.toString(),
+        portion: ing.portion,
+      }),
+    );
+    setIngredients(mappedIngredients);
+
+    if (replaceInitialValues || !initialValuesRef.current) {
+      initialValuesRef.current = {
+        foodName: data.title,
+        servings: data.portions.toString(),
+        protein: data.proteinG.toString(),
+        carbs: data.carbsG.toString(),
+        fats: data.fatsG.toString(),
+        calories: data.calories.toString(),
+        fiber: data.fiberG.toString(),
+        sugar: data.sugarG.toString(),
+        sodium: data.sodiumMg.toString(),
+        ingredients: mappedIngredients,
+      };
+    }
+  };
+
   const loadFoodData = async () => {
     try {
       if (foodType !== "scanned" || !foodId) {
@@ -124,55 +181,7 @@ export default function ScanResultScreen() {
       const cachedData = getScannedFood(foodId);
       if (cachedData) {
         console.log("Loading cached scanned food data");
-        setFoodData(cachedData);
-        setImageUrl(cachedData.imageUrl);
-        setFoodName(cachedData.title);
-        setGrams(
-          cachedData.grams && cachedData.grams > 0
-            ? cachedData.grams.toString()
-            : null,
-        );
-        setReview(cachedData.review);
-        setServings(cachedData.portions.toString());
-        setCalories(cachedData.calories.toString());
-        setProtein(cachedData.proteinG.toString());
-        setCarbs(cachedData.carbsG.toString());
-        setFats(cachedData.fatsG.toString());
-        setFiber(cachedData.fiberG.toString());
-        setSugar(cachedData.sugarG.toString());
-        setSodium(cachedData.sodiumMg.toString());
-
-        const date = new Date(cachedData.createdAt);
-        const formattedTime = date.toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        });
-        setTimestamp(formattedTime);
-
-        const mappedIngredients: Ingredient[] = cachedData.ingredients.map(
-          (ing, index) => ({
-            id: index + 1,
-            name: ing.title,
-            calories: ing.calories.toString(),
-            portion: ing.portion,
-          }),
-        );
-        setIngredients(mappedIngredients);
-
-        initialValuesRef.current = {
-          foodName: cachedData.title,
-          servings: cachedData.portions.toString(),
-          protein: cachedData.proteinG.toString(),
-          carbs: cachedData.carbsG.toString(),
-          fats: cachedData.fatsG.toString(),
-          calories: cachedData.calories.toString(),
-          fiber: cachedData.fiberG.toString(),
-          sugar: cachedData.sugarG.toString(),
-          sodium: cachedData.sodiumMg.toString(),
-          ingredients: mappedIngredients,
-        };
-
+        applyFoodData(cachedData, true);
         setIsLoading(false);
       } else {
         setIsLoading(true);
@@ -190,52 +199,7 @@ export default function ScanResultScreen() {
       }
 
       if (data) {
-        setFoodData(data);
-        setImageUrl(data.imageUrl);
-        setFoodName(data.title);
-        setGrams(data.grams && data.grams > 0 ? data.grams.toString() : null);
-        setReview(data.review);
-        setServings(data.portions.toString());
-        setCalories(data.calories.toString());
-        setProtein(data.proteinG.toString());
-        setCarbs(data.carbsG.toString());
-        setFats(data.fatsG.toString());
-        setFiber(data.fiberG.toString());
-        setSugar(data.sugarG.toString());
-        setSodium(data.sodiumMg.toString());
-
-        const date = new Date(data.createdAt);
-        const formattedTime = date.toLocaleTimeString("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        });
-        setTimestamp(formattedTime);
-
-        const mappedIngredients: Ingredient[] = data.ingredients.map(
-          (ing, index) => ({
-            id: index + 1,
-            name: ing.title,
-            calories: ing.calories.toString(),
-            portion: ing.portion,
-          }),
-        );
-        setIngredients(mappedIngredients);
-
-        if (!initialValuesRef.current) {
-          initialValuesRef.current = {
-            foodName: data.title,
-            servings: data.portions.toString(),
-            protein: data.proteinG.toString(),
-            carbs: data.carbsG.toString(),
-            fats: data.fatsG.toString(),
-            calories: data.calories.toString(),
-            fiber: data.fiberG.toString(),
-            sugar: data.sugarG.toString(),
-            sodium: data.sodiumMg.toString(),
-            ingredients: mappedIngredients,
-          };
-        }
+        applyFoodData(data);
       }
     } catch (error) {
       console.error("Error loading food data:", error);
@@ -310,28 +274,8 @@ export default function ScanResultScreen() {
       return;
     }
 
-    const newIngredients = ingredients.map((ing) => ({
-      title: ing.name,
-      calories: Number(ing.calories),
-      portion: ing.portion,
-    }));
-
-    const originalIngredientsPayload = foodData.ingredients.map((ing) => ({
-      title: ing.title,
-      calories: ing.calories,
-      portion: ing.portion,
-    }));
-
-    const isEqual =
-      newIngredients.length === originalIngredientsPayload.length &&
-      newIngredients.every(
-        (ing, idx) =>
-          ing.title === originalIngredientsPayload[idx].title &&
-          ing.calories === originalIngredientsPayload[idx].calories &&
-          ing.portion === originalIngredientsPayload[idx].portion,
-      );
-
-    if (isEqual) {
+    const newIngredients = getChangedIngredients(ingredients, foodData.ingredients);
+    if (!newIngredients) {
       console.log("Ingredients unchanged, socket emit skipped");
       return;
     }
@@ -377,39 +321,23 @@ export default function ScanResultScreen() {
   };
 
   const handleAddIngredient = () => {
-    if (
-      newIngredientName.trim() &&
-      newIngredientCalories.trim() &&
-      newIngredientPortion.trim()
-    ) {
-      if (editingIngredientId !== null) {
-        setIngredients(
-          ingredients.map((ing) =>
-            ing.id === editingIngredientId
-              ? {
-                  id: ing.id,
-                  name: newIngredientName.trim(),
-                  calories: newIngredientCalories.trim(),
-                  portion: newIngredientPortion.trim(),
-                }
-              : ing,
-          ),
-        );
-        setEditingIngredientId(null);
-      } else {
-        const newIngredient: Ingredient = {
-          id: Date.now(),
-          name: newIngredientName.trim(),
-          calories: newIngredientCalories.trim(),
-          portion: newIngredientPortion.trim(),
-        };
-        setIngredients([...ingredients, newIngredient]);
-      }
-      setNewIngredientName("");
-      setNewIngredientCalories("");
-      setNewIngredientPortion("");
-      setAddIngredientModal(false);
-    }
+    const nextIngredients = applyIngredientDraft(
+      ingredients,
+      {
+        name: newIngredientName,
+        calories: newIngredientCalories,
+        portion: newIngredientPortion,
+      },
+      editingIngredientId,
+    );
+    if (!nextIngredients) return;
+
+    setIngredients(nextIngredients);
+    if (editingIngredientId !== null) setEditingIngredientId(null);
+    setNewIngredientName("");
+    setNewIngredientCalories("");
+    setNewIngredientPortion("");
+    setAddIngredientModal(false);
   };
 
   const handleEditIngredient = (ingredient: Ingredient) => {

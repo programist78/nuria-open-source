@@ -3,6 +3,7 @@ import { config } from '../constants/config/env';
 import { AddBarcodedFoodReviewInput, ChangeBarcodedFoodInput, IngredientInput, ScanningStatus } from '../generated/graphql';
 import { TgApi } from '../managers/tg/TgApi';
 import BarcodedFoodModel from '../models/BarcodedFoodModel';
+import type { IBarcodedFood } from '../types/IBarcodedFood';
 import chatGPTService from './ai/ChatGPTService';
 import barcodeDataService from './BarcodeDataService';
 
@@ -137,19 +138,7 @@ class BarcodedFoodService {
 
             const response = await chatGPTService.analyzeFood(prompt);
 
-            if (response.scanningError) {
-                const status = ScanningStatus.Failed;
-                barcodedFood.status = status;
-                await barcodedFood.save();
-                return { status, id: barcodedFood._id.toString() };
-            } else {
-                const status = ScanningStatus.Completed;
-                await this.model.findOneAndUpdate(
-                    { _id: barcodedFood._id },
-                    { $set: { ...response, status } }
-                );
-                return { status, id: barcodedFood._id.toString() };
-            }
+            return await this.saveReanalysis(barcodedFood, response);
         } catch (error) {
             console.error(error);
             throw error;
@@ -200,23 +189,34 @@ Stars: ${input.review.stars}
 
             const response = await chatGPTService.analyzeFood(prompt);
 
-            if (response.scanningError) {
-                const status = ScanningStatus.Failed;
-                barcodedFood.status = status;
-                await barcodedFood.save();
-                return { status, id: barcodedFood._id.toString() };
-            } else {
-                const status = ScanningStatus.Completed;
-                await this.model.findOneAndUpdate(
-                    { _id: barcodedFood._id },
-                    { $set: { ...response, ingredients: newIngredients, status } }
-                );
-                return { status, id: barcodedFood._id.toString() };
-            }
+            return await this.saveReanalysis(barcodedFood, response, newIngredients);
         } catch (error) {
             console.error(error);
             throw error;
         }
+    }
+
+    private async saveReanalysis(
+        barcodedFood: IBarcodedFood,
+        response: Awaited<ReturnType<typeof chatGPTService.analyzeFood>>,
+        newIngredients?: IngredientInput[]
+    ): Promise<{ status: ScanningStatus; id: string }> {
+        if (response.scanningError) {
+            const status = ScanningStatus.Failed;
+            barcodedFood.status = status;
+            await barcodedFood.save();
+            return { status, id: barcodedFood._id.toString() };
+        }
+
+        const status = ScanningStatus.Completed;
+        const fields = newIngredients
+            ? { ...response, ingredients: newIngredients }
+            : response;
+        await this.model.findOneAndUpdate(
+            { _id: barcodedFood._id },
+            { $set: { ...fields, status } }
+        );
+        return { status, id: barcodedFood._id.toString() };
     }
 
     async changeBarcodedFood(input: ChangeBarcodedFoodInput, userId: string) {

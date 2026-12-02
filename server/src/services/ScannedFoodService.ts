@@ -1,6 +1,7 @@
 import { prompts } from '../constants/aIntelligence/prompts';
 import { AddScannedFoodReviewInput, ChangeScannedFoodInput, IngredientInput, ScanningStatus } from '../generated/graphql';
 import ScannedFoodModel from '../models/ScannedFoodModel';
+import type { IScannedFood } from '../types/IScannedFood';
 import { CreateScannedFoodUserIdInput } from '../types/sockets/CreateScannedFoodInput';
 import chatGPTService from './ai/ChatGPTService';
 import { TgApi } from '../managers/tg/TgApi';
@@ -48,20 +49,7 @@ class ScannedFoodService {
                 'high'
             );
 
-            if (response.scanningError) {
-                const status = ScanningStatus.Failed;
-                scannedFood.status = status;
-                scannedFood.scanningError = response.scanningError;
-                await scannedFood.save();
-                return { status, id: scannedFood._id.toString() };
-            } else {
-                const status = ScanningStatus.Completed;
-                await this.model.findOneAndUpdate(
-                    { _id: scannedFood._id },
-                    { $set: { ...response, status } }
-                );
-                return { status, id: scannedFood._id.toString() };
-            }
+            return await this.saveAnalysis(scannedFood, response);
         } catch (error) {
             console.error(error);
             throw error;
@@ -88,20 +76,7 @@ class ScannedFoodService {
                 scannedFood?.imageUrl ? [scannedFood.imageUrl] : undefined
             );
 
-            if (response.scanningError) {
-                const status = ScanningStatus.Failed;
-                scannedFood.status = status;
-                scannedFood.scanningError = response.scanningError;
-                await scannedFood.save();
-                return { status, id: scannedFood._id.toString() };
-            } else {
-                const status = ScanningStatus.Completed;
-                await this.model.findOneAndUpdate(
-                    { _id: scannedFood._id },
-                    { $set: { ...response, status } }
-                );
-                return { status, id: scannedFood._id.toString() };
-            }
+            return await this.saveAnalysis(scannedFood, response);
         } catch (error) {
             console.error(error);
             throw error;
@@ -134,30 +109,35 @@ class ScannedFoodService {
                 scannedFood.imageUrl ? [scannedFood.imageUrl] : undefined
             );
 
-            if (response.scanningError) {
-                const status = ScanningStatus.Failed;
-                scannedFood.status = status;
-                scannedFood.scanningError = response.scanningError;
-                await scannedFood.save();
-                return { status, id: scannedFood._id.toString() };
-            } else {
-                const status = ScanningStatus.Completed;
-                await this.model.findOneAndUpdate(
-                    { _id: scannedFood._id },
-                    {
-                        $set: {
-                            ...response,
-                            ingredients: newIngredients,
-                            status,
-                        },
-                    }
-                );
-                return { status, id: scannedFood._id.toString() };
-            }
+            return await this.saveAnalysis(scannedFood, response, newIngredients);
         } catch (error) {
             console.error(error);
             throw error;
         }
+    }
+
+    private async saveAnalysis(
+        scannedFood: IScannedFood,
+        response: Awaited<ReturnType<typeof chatGPTService.analyzeFood>>,
+        newIngredients?: IngredientInput[]
+    ): Promise<{ status: ScanningStatus; id: string }> {
+        if (response.scanningError) {
+            const status = ScanningStatus.Failed;
+            scannedFood.status = status;
+            scannedFood.scanningError = response.scanningError;
+            await scannedFood.save();
+            return { status, id: scannedFood._id.toString() };
+        }
+
+        const status = ScanningStatus.Completed;
+        const fields = newIngredients
+            ? { ...response, ingredients: newIngredients }
+            : response;
+        await this.model.findOneAndUpdate(
+            { _id: scannedFood._id },
+            { $set: { ...fields, status } }
+        );
+        return { status, id: scannedFood._id.toString() };
     }
 
     async changeScannedFood(input: ChangeScannedFoodInput, userId: string) {

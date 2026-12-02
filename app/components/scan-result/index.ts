@@ -8,4 +8,4 @@ export { default as IngredientsSection } from "./IngredientsSection";
 export { default as AddIngredientModal } from "./AddIngredientModal";
 export { default as FooterButtons } from "./FooterButtons";
 export { default as DeleteProductModal } from "./DeleteProductModal";
-export type { Ingredient } from "./IngredientsSection";
+export type { Ingredient } from "@/utils/scanner/ingredientEdits";

@@ -2,7 +2,7 @@ import { View, StyleSheet, ScrollView , Dimensions } from "react-native";
 import CaloriesCard from "./CaloriesCard";
 import MacrosGrid from "./MacrosGrid";
 import MicronutrientsGrid from "./MicronutrientsGrid";
-import HealthScoreCard from "./HealthScoreCard";
+import HealthScoreCard from "../HealthScoreCard";
 import colors from "@/constants/colors";
 
 const { width } = Dimensions.get("window");
