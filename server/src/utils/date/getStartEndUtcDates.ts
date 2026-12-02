@@ -1,4 +1,4 @@
-export const getStartEndUtcDates = (dateDay: string, offsetMin: number) => {
+export const getStartEndUtcDates = (dateDay: string | Date, offsetMin: number) => {
     try {
         const userDate = new Date(dateDay);
 

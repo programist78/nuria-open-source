@@ -1,7 +1,12 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import { Keyboard, NativeSyntheticEvent, NativeScrollEvent , FlatList } from "react-native";
 import {
-  ChatMessageType,
+  Keyboard,
+  type FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
+import {
+  type ChatMessageType,
   createChatMesageMutation,
 } from "@/api/createChatMessage";
 import { getChatMessagesQuery } from "@/api/getChatMessages";
@@ -9,53 +14,29 @@ import { useLocale } from "@/contexts/LocaleContext";
 import { useUserStore } from "@/store/useUserStore";
 import { t } from "@/const/translations";
 import { OptionEnum } from "@/types/coach";
-import { buildMealPlanMessage } from "@/utils/coach";
+import {
+  buildCoachMessageText,
+  sortCoachMessages,
+  type MealPlanDraft,
+} from "@/utils/coach/coachMessages";
 
-type BuildTextToSendParams = {
-  message: string;
-  currentFeature: OptionEnum | null;
-  mealPlanStep: "first" | "second" | null;
-  firstAnswer: string;
-  selectedMealPlanDays: number | null;
+type CoachChatOptions = {
+  mealPlan: MealPlanDraft;
+  resetMealPlan: () => void;
+  clearPrompts: () => void;
+  getSelectedImageUrls: () => string[];
+  clearImages: () => void;
+  dismissTooltip: () => void;
 };
 
-function buildTextToSend({
-  message,
-  currentFeature,
-  mealPlanStep,
-  firstAnswer,
-  selectedMealPlanDays,
-}: BuildTextToSendParams): string {
-  let textToSend = message.trim();
-
-  if (
-    currentFeature === OptionEnum.CREATE_MEAL_PLAN &&
-    mealPlanStep === "second" &&
-    firstAnswer
-  ) {
-    textToSend = buildMealPlanMessage({
-      firstAnswer,
-      secondStepText: textToSend,
-      selectedMealPlanDays,
-    });
-  }
-
-  return textToSend;
-}
-
-export function useCoachChat(
-  mealPlanState: {
-    mealPlanStep: "first" | "second" | null;
-    firstAnswer: string;
-    selectedMealPlanDays: number | null;
-  },
-  mealPlanResetAfterSend: () => void,
-  clearPromptsAfterSend: () => void,
-  getSelectedImageUrls: () => string[],
-  clearMessage: () => void,
-  clearImages: () => void,
-  dismissTooltip: () => void
-) {
+export function useCoachChat({
+  mealPlan,
+  resetMealPlan,
+  clearPrompts,
+  getSelectedImageUrls,
+  clearImages,
+  dismissTooltip,
+}: CoachChatOptions) {
   const { locale } = useLocale();
   const flatListRef = useRef<FlatList>(null);
 
@@ -94,10 +75,7 @@ export function useCoachChat(
         } = response.data.getChatMessages;
 
         if (newMessages.length > 0) {
-          const sorted = newMessages.sort(
-            (a, b) =>
-              new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-          );
+          const sorted = sortCoachMessages(newMessages);
           setMessages((prev) => [...sorted, ...prev]);
           setMessagesOffset(nextOffset);
           setHasMoreMessages(hasMore);
@@ -135,20 +113,14 @@ export function useCoachChat(
 
     Keyboard.dismiss();
 
-    const textToSend = buildTextToSend({
-      message,
-      currentFeature,
-      mealPlanStep: mealPlanState.mealPlanStep,
-      firstAnswer: mealPlanState.firstAnswer,
-      selectedMealPlanDays: mealPlanState.selectedMealPlanDays,
-    });
+    const textToSend = buildCoachMessageText(message, currentFeature, mealPlan);
     const imageUrls = getSelectedImageUrls();
 
     dismissTooltip();
 
-    clearPromptsAfterSend();
+    clearPrompts();
     if (currentFeature === OptionEnum.CREATE_MEAL_PLAN) {
-      mealPlanResetAfterSend();
+      resetMealPlan();
     }
 
     if (!textToSend && imageUrls.length === 0) return;
@@ -170,7 +142,6 @@ export function useCoachChat(
 
     setMessages((prev) => [...prev, newMessage]);
     setMessage("");
-    clearMessage();
     clearImages();
     setIsAiTyping(true);
 

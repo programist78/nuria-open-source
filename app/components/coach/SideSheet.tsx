@@ -1,3 +1,4 @@
+import { sortCoachMessages } from "@/utils/coach/coachMessages";
 import { Dimensions, StyleSheet, ActivityIndicator , ScrollView , View , Pressable } from "react-native";
 import Animated from "react-native-reanimated";
 import { useState, useEffect, useCallback } from "react";
@@ -145,10 +146,7 @@ export default function SideSheet({
           const { messages, nextOffset, hasMore } =
             response.data.getChatMessages;
 
-          const sortedMessages = messages.sort(
-            (a, b) =>
-              new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-          );
+          const sortedMessages = sortCoachMessages(messages);
 
           onChatSelect(chat.id, sortedMessages, {
             hasMore,

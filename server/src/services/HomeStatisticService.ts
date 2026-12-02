@@ -1,216 +1,72 @@
-import {
+import type {
     DayStatistic,
     GetHomeStatisticByDayInput,
     GetStatisticsByDateRangeInput,
 } from '../generated/graphql';
-import scannedFoodService from './ScannedFoodService';
-import barcodedFoodService from './BarcodedFoodService';
-import registeredActivityService from './RegisteredActivityService';
-import dailyRecommendationsService from './DailyRecommendationsService';
-import { getStartEndUtcDates } from '../utils/date/getStartEndUtcDates';
 import { toFloat } from '../utils';
+import { getStartEndUtcDates } from '../utils/date/getStartEndUtcDates';
+import {
+    averageMealHealthScore,
+    sumCalories,
+    sumMealNutrition,
+} from '../utils/nutrition/summarizeNutrition';
+import barcodedFoodService from './BarcodedFoodService';
+import dailyRecommendationsService from './DailyRecommendationsService';
+import registeredActivityService from './RegisteredActivityService';
+import scannedFoodService from './ScannedFoodService';
 
-interface DailyNormAndLeft {
-    dailyNorm: number;
-    left: number;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function entriesInPeriod<T extends { createdAt: Date | string }>(
+    entries: readonly T[],
+    start: Date,
+    end: Date
+): T[] {
+    return entries.filter(({ createdAt }) => {
+        const date = new Date(createdAt);
+        return date >= start && date <= end;
+    });
+}
+
+function dailyNutrient(dailyNorm: number, consumed: number) {
+    return { dailyNorm, left: toFloat(Math.max(0, dailyNorm - consumed)) };
 }
 
 class HomeStatisticService {
-    async getHomeStatisticByDay(
-        input: GetHomeStatisticByDayInput,
-        userId: string
-    ) {
-        try {
-            const { offsetMin, dateDay } = input;
-
-            // Calculate start and end of the day in user's timezone
-            // dateDay comes as a date string, e.g. "2025-11-04"
-            // We need to interpret it as midnight in user's timezone, then convert to UTC
-            const { startOfDayUTC, endOfDayUTC } = getStartEndUtcDates(
-                dateDay,
-                offsetMin
-            );
-
-            // Get data for the specified day
-            const [
-                scannedFoods,
-                barcodedFoods,
-                registeredActivities,
-                dailyRecommendations,
-            ] = await Promise.all([
-                scannedFoodService.getScannedFoodsByDateRange(
-                    userId,
-                    startOfDayUTC,
-                    endOfDayUTC
-                ),
-                barcodedFoodService.getBarcodedFoodsByDateRange(
-                    userId,
-                    startOfDayUTC,
-                    endOfDayUTC
-                ),
-                registeredActivityService.getRegisteredActivitiesByDateRange(
-                    userId,
-                    startOfDayUTC,
-                    endOfDayUTC
-                ),
+    private async loadPeriod(userId: string, start: Date, end: Date) {
+        const [scannedFoods, barcodedFoods, registeredActivities, recommendations] =
+            await Promise.all([
+                scannedFoodService.getScannedFoodsByDateRange(userId, start, end),
+                barcodedFoodService.getBarcodedFoodsByDateRange(userId, start, end),
+                registeredActivityService.getRegisteredActivitiesByDateRange(userId, start, end),
                 dailyRecommendationsService.getDailyRecommendations(userId),
             ]);
 
-            // Calculate totals from scannedFoods
-            const scannedTotals = {
-                calories: scannedFoods.reduce(
-                    (sum, food) => sum + (food.calories || 0),
-                    0
-                ),
-                protein: scannedFoods.reduce(
-                    (sum, food) => sum + (food.proteinG || 0),
-                    0
-                ),
-                carbs: scannedFoods.reduce(
-                    (sum, food) => sum + (food.carbsG || 0),
-                    0
-                ),
-                fats: scannedFoods.reduce(
-                    (sum, food) => sum + (food.fatsG || 0),
-                    0
-                ),
-                fiber: scannedFoods.reduce(
-                    (sum, food) => sum + (food.fiberG || 0),
-                    0
-                ),
-                sugar: scannedFoods.reduce(
-                    (sum, food) => sum + (food.sugarG || 0),
-                    0
-                ),
-                sodium: scannedFoods.reduce(
-                    (sum, food) => sum + (food.sodiumMg || 0),
-                    0
-                ),
-            };
+        return { scannedFoods, barcodedFoods, registeredActivities, recommendations };
+    }
 
-            // Calculate totals from barcodedFoods
-            const barcodedTotals = {
-                calories: barcodedFoods.reduce(
-                    (sum, food) => sum + (food.calories || 0),
-                    0
-                ),
-                protein: barcodedFoods.reduce(
-                    (sum, food) => sum + (food.proteinG || 0),
-                    0
-                ),
-                carbs: barcodedFoods.reduce(
-                    (sum, food) => sum + (food.carbsG || 0),
-                    0
-                ),
-                fats: barcodedFoods.reduce(
-                    (sum, food) => sum + (food.fatsG || 0),
-                    0
-                ),
-                fiber: barcodedFoods.reduce(
-                    (sum, food) => sum + (food.fiberG || 0),
-                    0
-                ),
-                sugar: barcodedFoods.reduce(
-                    (sum, food) => sum + (food.sugarG || 0),
-                    0
-                ),
-                sodium: barcodedFoods.reduce(
-                    (sum, food) => sum + (food.sodiumMg || 0),
-                    0
-                ),
-            };
+    async getHomeStatisticByDay(input: GetHomeStatisticByDayInput, userId: string) {
+        try {
+            const { dateDay, offsetMin } = input;
+            const { startOfDayUTC, endOfDayUTC } = getStartEndUtcDates(dateDay, offsetMin);
+            const { scannedFoods, barcodedFoods, registeredActivities, recommendations } =
+                await this.loadPeriod(userId, startOfDayUTC, endOfDayUTC);
 
-            // Calculate totals from registeredActivities (calories burned)
-            const activitiesTotalCalories = registeredActivities.reduce(
-                (sum, activity) => sum + (activity.calories || 0),
-                0
-            );
-
-            // Calculate health score
-            const scannedHealthScores = scannedFoods
-                .filter(
-                    (food) =>
-                        food.healthScore !== undefined &&
-                        food.healthScore !== null
-                )
-                .map((food) => food.healthScore!);
-
-            const barcodedHealthScores = barcodedFoods
-                .filter(
-                    (food) =>
-                        food.healthScore !== undefined &&
-                        food.healthScore !== null
-                )
-                .map((food) => food.healthScore!);
-
-            const allHealthScores = [
-                ...scannedHealthScores,
-                ...barcodedHealthScores,
-            ];
-            const healthScore =
-                allHealthScores.length > 0
-                    ? toFloat(
-                          allHealthScores.reduce(
-                              (sum, score) => sum + score,
-                              0
-                          ) / allHealthScores.length
-                      )
-                    : 0;
-
-            // Calculate left values
-            const calculateLeft = (
-                dailyNorm: number,
-                consumed: number
-            ): DailyNormAndLeft => {
-                const left = toFloat(Math.max(0, dailyNorm - consumed));
-                return { dailyNorm, left };
-            };
-
-            const calories = calculateLeft(
-                dailyRecommendations.calories + activitiesTotalCalories || 0,
-                (scannedTotals.calories +
-                    barcodedTotals.calories)
-            );
-
-            const protein = calculateLeft(
-                dailyRecommendations.protein || 0,
-                scannedTotals.protein + barcodedTotals.protein
-            );
-
-            const carbs = calculateLeft(
-                dailyRecommendations.carbs || 0,
-                scannedTotals.carbs + barcodedTotals.carbs
-            );
-
-            const fats = calculateLeft(
-                dailyRecommendations.fats || 0,
-                scannedTotals.fats + barcodedTotals.fats
-            );
-
-            const fiber = calculateLeft(
-                dailyRecommendations.fiber || 0,
-                scannedTotals.fiber + barcodedTotals.fiber
-            );
-
-            const sugar = calculateLeft(
-                dailyRecommendations.sugar || 0,
-                scannedTotals.sugar + barcodedTotals.sugar
-            );
-
-            const sodium = calculateLeft(
-                dailyRecommendations.sodium || 0,
-                scannedTotals.sodium + barcodedTotals.sodium
-            );
+            const consumed = sumMealNutrition(scannedFoods, barcodedFoods);
+            const caloriesBurned = sumCalories(registeredActivities);
 
             return {
-                calories,
-                protein,
-                carbs,
-                fats,
-                fiber,
-                sugar,
-                sodium,
-                healthScore,
+                calories: dailyNutrient(
+                    recommendations.calories + caloriesBurned || 0,
+                    consumed.calories
+                ),
+                protein: dailyNutrient(recommendations.protein || 0, consumed.protein),
+                carbs: dailyNutrient(recommendations.carbs || 0, consumed.carbs),
+                fats: dailyNutrient(recommendations.fats || 0, consumed.fats),
+                fiber: dailyNutrient(recommendations.fiber || 0, consumed.fiber),
+                sugar: dailyNutrient(recommendations.sugar || 0, consumed.sugar),
+                sodium: dailyNutrient(recommendations.sodium || 0, consumed.sodium),
+                healthScore: toFloat(averageMealHealthScore(scannedFoods, barcodedFoods)),
                 scannedFoods,
                 barcodedFoods,
                 registeredActivities,
@@ -221,179 +77,49 @@ class HomeStatisticService {
         }
     }
 
-    async getStatisticsByDateRange(
-        input: GetStatisticsByDateRangeInput,
-        userId: string
-    ) {
+    async getStatisticsByDateRange(input: GetStatisticsByDateRangeInput, userId: string) {
         try {
             const { offsetMin, startDate, endDate } = input;
-
-            // Convert dates to UTC
             const offsetMs = offsetMin * 60 * 1000;
-            const startDateUTC = new Date(
-                new Date(startDate).getTime() - offsetMs
-            );
-            const endDateUTC = new Date(
-                new Date(endDate).getTime() - offsetMs + 86399999
-            ); // Add 23:59:59.999
-
-            // Get all data for the date range
-            const [
-                scannedFoods,
-                barcodedFoods,
-                registeredActivities,
-                dailyRecommendations,
-            ] = await Promise.all([
-                scannedFoodService.getScannedFoodsByDateRange(
-                    userId,
-                    startDateUTC,
-                    endDateUTC
-                ),
-                barcodedFoodService.getBarcodedFoodsByDateRange(
-                    userId,
-                    startDateUTC,
-                    endDateUTC
-                ),
-                registeredActivityService.getRegisteredActivitiesByDateRange(
-                    userId,
-                    startDateUTC,
-                    endDateUTC
-                ),
-                dailyRecommendationsService.getDailyRecommendations(userId),
-            ]);
-
-            // Calculate total calories for the entire period
-            const totalScannedCalories = scannedFoods.reduce(
-                (sum, food) => sum + (food.calories || 0),
-                0
-            );
-            const totalBarcodedCalories = barcodedFoods.reduce(
-                (sum, food) => sum + (food.calories || 0),
-                0
-            );
-            const totalActivitiesCalories = registeredActivities.reduce(
-                (sum, activity) => sum + (activity.calories || 0),
-                0
-            );
-
-            // Calculate total calories consumed minus burned
-            const totalConsumedCalories =
-                totalScannedCalories +
-                totalBarcodedCalories -
-                totalActivitiesCalories;
-
-            // Calculate days count in range
             const start = new Date(startDate);
             const end = new Date(endDate);
-            const daysCount =
-                Math.ceil(
-                    (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)
-                ) + 1;
+            const startDateUTC = new Date(start.getTime() - offsetMs);
+            const endDateUTC = new Date(end.getTime() - offsetMs + (DAY_MS - 1));
 
-            // Total daily norm for the period
-            const totalDailyNorm =
-                (dailyRecommendations.calories || 0) * daysCount;
+            const { scannedFoods, barcodedFoods, registeredActivities, recommendations } =
+                await this.loadPeriod(userId, startDateUTC, endDateUTC);
 
-            const calculateLeft = (
-                dailyNorm: number,
-                consumed: number
-            ): DailyNormAndLeft => {
-                const left = Math.max(0, dailyNorm - consumed);
-                return { dailyNorm, left };
-            };
-
-            // Create days array with statistics for each day
+            const consumedCalories =
+                sumCalories(scannedFoods) + sumCalories(barcodedFoods) -
+                sumCalories(registeredActivities);
+            const daysCount = Math.ceil((end.getTime() - start.getTime()) / DAY_MS) + 1;
+            const dailyNorm = (recommendations.calories || 0) * daysCount;
             const days: DayStatistic[] = [];
 
-            for (let i = 0; i < daysCount; i++) {
-                const currentDate = new Date(start);
-                currentDate.setDate(start.getDate() + i);
+            for (let day = 0; day < daysCount; day++) {
+                const date = new Date(start);
+                date.setDate(start.getDate() + day);
+                const { startOfDayUTC, endOfDayUTC } = getStartEndUtcDates(date, offsetMin);
 
-                // Calculate start and end of current day in UTC
-                const dayStart = new Date(currentDate);
-                dayStart.setUTCHours(0, 0, 0, 0);
-                const dayStartUTC = new Date(dayStart.getTime() - offsetMs);
-
-                const dayEnd = new Date(currentDate);
-                dayEnd.setUTCHours(23, 59, 59, 999);
-                const dayEndUTC = new Date(dayEnd.getTime() - offsetMs);
-
-                // Filter foods and activities for this specific day
-                const dayScannedFoods = scannedFoods.filter((food) => {
-                    const foodDate = new Date(food.createdAt);
-                    return foodDate >= dayStartUTC && foodDate <= dayEndUTC;
-                });
-
-                const dayBarcodedFoods = barcodedFoods.filter((food) => {
-                    const foodDate = new Date(food.createdAt);
-                    return foodDate >= dayStartUTC && foodDate <= dayEndUTC;
-                });
-
-                const dayActivities = registeredActivities.filter(
-                    (activity) => {
-                        const activityDate = new Date(activity.createdAt);
-                        return (
-                            activityDate >= dayStartUTC &&
-                            activityDate <= dayEndUTC
-                        );
-                    }
+                const consumed = sumMealNutrition(
+                    entriesInPeriod(scannedFoods, startOfDayUTC, endOfDayUTC),
+                    entriesInPeriod(barcodedFoods, startOfDayUTC, endOfDayUTC)
                 );
-
-                // Calculate totals for this day
-                const dayScannedCalories = dayScannedFoods.reduce(
-                    (sum, food) => sum + (food.calories || 0),
-                    0
-                );
-                const dayBarcodedCalories = dayBarcodedFoods.reduce(
-                    (sum, food) => sum + (food.calories || 0),
-                    0
-                );
-                const dayActivitiesCalories = dayActivities.reduce(
-                    (sum, activity) => sum + (activity.calories || 0),
-                    0
-                );
-
-                const dayScannedProtein = dayScannedFoods.reduce(
-                    (sum, food) => sum + (food.proteinG || 0),
-                    0
-                );
-                const dayBarcodedProtein = dayBarcodedFoods.reduce(
-                    (sum, food) => sum + (food.proteinG || 0),
-                    0
-                );
-
-                const dayScannedCarbs = dayScannedFoods.reduce(
-                    (sum, food) => sum + (food.carbsG || 0),
-                    0
-                );
-                const dayBarcodedCarbs = dayBarcodedFoods.reduce(
-                    (sum, food) => sum + (food.carbsG || 0),
-                    0
-                );
-
-                const dayScannedFats = dayScannedFoods.reduce(
-                    (sum, food) => sum + (food.fatsG || 0),
-                    0
-                );
-                const dayBarcodedFats = dayBarcodedFoods.reduce(
-                    (sum, food) => sum + (food.fatsG || 0),
-                    0
+                const burned = sumCalories(
+                    entriesInPeriod(registeredActivities, startOfDayUTC, endOfDayUTC)
                 );
 
                 days.push({
-                    date: currentDate,
-                    calories:
-                        dayScannedCalories +
-                        dayBarcodedCalories -
-                        dayActivitiesCalories,
-                    protein: dayScannedProtein + dayBarcodedProtein,
-                    carbs: dayScannedCarbs + dayBarcodedCarbs,
-                    fats: dayScannedFats + dayBarcodedFats,
+                    date,
+                    calories: consumed.calories - burned,
+                    protein: consumed.protein,
+                    carbs: consumed.carbs,
+                    fats: consumed.fats,
                 });
             }
 
             return {
-                calories: calculateLeft(totalDailyNorm, totalConsumedCalories),
+                calories: { dailyNorm, left: Math.max(0, dailyNorm - consumedCalories) },
                 days,
             };
         } catch (error) {

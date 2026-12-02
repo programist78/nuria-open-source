@@ -2,6 +2,7 @@ import { prompts } from '../constants/aIntelligence/prompts';
 import { AddScannedFoodReviewInput, ChangeScannedFoodInput, IngredientInput, ScanningStatus } from '../generated/graphql';
 import ScannedFoodModel from '../models/ScannedFoodModel';
 import type { IScannedFood } from '../types/IScannedFood';
+import { scalePortionNutrition } from '../utils/nutrition/scalePortionNutrition';
 import { CreateScannedFoodUserIdInput } from '../types/sockets/CreateScannedFoodInput';
 import chatGPTService from './ai/ChatGPTService';
 import { TgApi } from '../managers/tg/TgApi';
@@ -280,37 +281,10 @@ Stars: ${input.review.stars}
                 );
                 const previousPortions = scannedFood.portions;
                 if (previousPortions && previousPortions !== input.portions) {
-                    const onePortionCalories =
-                        scannedFood.calories! / previousPortions;
-                    input.calories = onePortionCalories * input.portions;
-
-                    const onePortionGrams =
-                        (scannedFood?.grams ?? 0) / previousPortions;
-                    input.grams = onePortionGrams * input.portions;
-
-                    const onePortionProteinG =
-                        scannedFood.proteinG! / previousPortions;
-                    input.proteinG = onePortionProteinG * input.portions;
-
-                    const onePortionCarbsG =
-                        scannedFood.carbsG! / previousPortions;
-                    input.carbsG = onePortionCarbsG * input.portions;
-
-                    const onePortionFatsG =
-                        scannedFood.fatsG! / previousPortions;
-                    input.fatsG = onePortionFatsG * input.portions;
-
-                    const onePortionFiberG =
-                        scannedFood.fiberG! / previousPortions;
-                    input.fiberG = onePortionFiberG * input.portions;
-
-                    const onePortionSugarG =
-                        scannedFood.sugarG! / previousPortions;
-                    input.sugarG = onePortionSugarG * input.portions;
-
-                    const onePortionSodiumMg =
-                        scannedFood.sodiumMg! / previousPortions;
-                    input.sodiumMg = onePortionSodiumMg * input.portions;
+                    Object.assign(
+                        input,
+                        scalePortionNutrition(scannedFood, previousPortions, input.portions)
+                    );
                 }
             }
 

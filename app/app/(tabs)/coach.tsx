@@ -52,22 +52,17 @@ export default function CoachScreen() {
 
   const mealPlanFlow = useMealPlanFlow();
   const { currentFeature, setCurrentFeature, message, setMessage, ...chat } =
-    useCoachChat(
-      {
-        mealPlanStep: mealPlanFlow.mealPlanStep,
-        firstAnswer: mealPlanFlow.firstAnswer,
-        selectedMealPlanDays: mealPlanFlow.selectedMealPlanDays,
-      },
-      mealPlanFlow.resetAfterSend,
-      () => {
+    useCoachChat({
+      mealPlan: mealPlanFlow,
+      resetMealPlan: mealPlanFlow.resetAfterSend,
+      clearPrompts: () => {
         mealPlanFlow.setPromptText(null);
         mealPlanFlow.setAdditionalText(null);
       },
-      () => images.selectedImages.map((img) => img.url),
-      () => setMessage(""),
-      images.reset,
-      images.handleDismissTooltip
-    );
+      getSelectedImageUrls: () => images.selectedImages.map((img) => img.url),
+      clearImages: images.reset,
+      dismissTooltip: images.handleDismissTooltip,
+    });
 
   const typingDots = useTypingDots(chat.isAiTyping);
 

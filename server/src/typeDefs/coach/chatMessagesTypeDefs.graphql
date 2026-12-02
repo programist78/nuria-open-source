@@ -50,11 +50,11 @@ type Query {
 input CreateChatMessageInput {
     createdAt: String!
     chatId: ID 
-    language: String! ## если не передается text - language используется для определения языка
+    language: String!
     text: String
     fileUrl: String
     imageUrls: [String!]
-    feature: ChatMessageFeature ##в завивимости от feature будет разный ответ от COACH
+    feature: ChatMessageFeature
 }
 
 type Mutation {

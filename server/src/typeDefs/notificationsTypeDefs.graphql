@@ -16,7 +16,7 @@ type DailyNotifications {
 
 type NotificationWithTime {
     type: NotificationType!
-    time: Date! #тут закладаємо час для notifications
+    time: Date!
     lastSentAt: Date
 }
 
