@@ -2,6 +2,14 @@
 
 Nuria is a nutrition journal for tracking meals, activity, weight and water. The mobile app offers personalized calorie and macronutrient targets, food photo and barcode scanning, and a chat-based nutrition coach. This repository contains the Expo app and its GraphQL and Socket.IO server.
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/home.webp" alt="Nuria dashboard with calorie and macro targets" width="220">
+  <img src="docs/screenshots/coach.webp" alt="Nuria nutrition coach" width="220">
+  <img src="docs/screenshots/progress.webp" alt="Nuria weight and activity progress" width="220">
+</p>
+
 ## Run the server locally
 
 You need Node.js 24, npm and a local MongoDB instance. MongoDB 7 is used in the example. For a containerized local database, run this in another terminal.
